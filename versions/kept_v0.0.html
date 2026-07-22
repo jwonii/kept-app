@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Savor — clickable concept v0.1</title>
+<style>
+  :root{
+    --bg:#08080B; --phone:#0E0E11; --panel:#17171C; --panel2:#1E1E25;
+    --ink:#F2F1EC; --ink-dim:#9B9AA4; --ink-faint:#5E5D68;
+    --line:#26262E;
+    --c-sky:#394A91; --c-moon:#585A8E; --c-love:#C53534; --c-mint:#52C6A8;
+    --c-salmon:#E27F6A; --c-orange:#FF7613; --c-quiet:#575671; --c-plum:#7D5BA6; --c-gold:#D9A13B;
+    --radius:18px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue","Inter","Segoe UI",sans-serif;
+    display:flex; align-items:center; justify-content:center; gap:56px; padding:28px;
+  }
+  /* ---------- side panel (desktop only) ---------- */
+  .side{max-width:270px}
+  .side h1{font-size:38px;font-weight:800;letter-spacing:-.04em}
+  .side h1 span{color:var(--c-gold)}
+  .side .tag{color:var(--ink-dim);margin:8px 0 22px;font-size:14px;line-height:1.5}
+  .side ul{list-style:none;font-size:13px;color:var(--ink-dim);line-height:1.5}
+  .side li{margin-bottom:10px;padding-left:18px;position:relative}
+  .side li::before{content:"›";position:absolute;left:0;color:var(--c-gold)}
+  .swatches{display:flex;gap:6px;margin-top:24px}
+  .swatches i{width:22px;height:34px;border-radius:5px;display:block}
+  .side .foot{margin-top:14px;font-size:11px;color:var(--ink-faint)}
+  /* ---------- phone ---------- */
+  .phone{
+    position:relative; width:min(402px,100vw); height:min(864px,100dvh);
+    background:var(--phone); border-radius:46px; overflow:hidden; flex:none;
+    box-shadow:0 30px 80px rgba(0,0,0,.6), 0 0 0 10px #1a1a1f, 0 0 0 11px #2c2c33;
+  }
+  .status{
+    position:absolute;top:0;left:0;right:0;height:44px;z-index:40;
+    display:flex;align-items:center;justify-content:space-between;padding:0 26px;
+    font-size:14px;font-weight:600;pointer-events:none;
+  }
+  .status svg{opacity:.9}
+  .screen{
+    position:absolute; inset:0; padding:56px 0 96px; overflow-y:auto; overscroll-behavior:contain;
+    display:none; scrollbar-width:none;
+  }
+  .screen::-webkit-scrollbar{display:none}
+  .screen.active{display:block}
+  .pad{padding-left:20px;padding-right:20px}
+  /* ---------- shared bits ---------- */
+  .eyebrow{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-faint)}
+  .h-big{font-size:30px;font-weight:800;letter-spacing:-.03em;margin-top:4px}
+  .subnote{color:var(--ink-dim);font-size:13px;margin-top:4px}
+  .sec-title{font-size:15px;font-weight:700;margin:26px 0 10px;display:flex;align-items:center;justify-content:space-between}
+  .sec-title small{font-weight:500;color:var(--ink-faint);font-size:12px}
+  .bandtext{font-weight:800; letter-spacing:-.025em; line-height:1.04; color:rgba(8,8,10,.92)}
+  .chip{
+    display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:999px;
+    background:var(--panel);border:1px solid var(--line);font-size:12.5px;font-weight:600;color:var(--ink-dim);
+    cursor:pointer;user-select:none;white-space:nowrap;
+  }
+  .chip.on{background:var(--ink);color:#111;border-color:var(--ink)}
+  .btn{
+    display:flex;align-items:center;justify-content:center;gap:8px;width:100%;
+    padding:15px;border:none;border-radius:15px;font-size:15px;font-weight:700;
+    font-family:inherit;cursor:pointer;color:rgba(8,8,10,.92);
+  }
+  .btn.ghost{background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+  .pill-plus{
+    display:inline-flex;align-items:center;gap:5px;background:linear-gradient(120deg,#D9A13B,#E8C06E);
+    color:#181206;font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;letter-spacing:.02em;
+  }
+  .tile-art{width:100%;height:100%;display:block}
+  .tile-art svg{width:100%;height:100%;display:block}
+  .art{overflow:hidden;position:relative}
+  .art svg,.thumb svg,.pick svg,#cap-preview svg{width:100%;height:100%;display:block}
+  .thumb svg,.pick svg{position:absolute;inset:0}
+  .pick{position:relative}
+  /* ---------- Today ---------- */
+  .today-head{display:flex;align-items:flex-start;justify-content:space-between}
+  .nudge{
+    margin-top:18px;border-radius:var(--radius);padding:15px 16px;display:flex;gap:12px;align-items:center;
+    background:linear-gradient(120deg,#2A2C50,#1B1C33);border:1px solid #3A3C63;cursor:pointer;
+  }
+  .nudge .moonball{width:38px;height:38px;flex:none;border-radius:50%;
+    background:radial-gradient(circle at 35% 35%, #FDF6DC, #D8CB9A 55%, #8D855F);box-shadow:0 0 18px rgba(253,246,220,.35)}
+  .nudge b{font-size:14px;display:block}
+  .nudge span{font-size:12.5px;color:var(--ink-dim)}
+  .invite-card{margin-top:16px;border-radius:22px;overflow:hidden;cursor:pointer;background:var(--panel)}
+  .invite-card .art{height:150px}
+  .invite-card .band{padding:20px 18px 22px}
+  .invite-card .band .bandtext{font-size:27px}
+  .invite-card .meta{display:flex;justify-content:space-between;align-items:center;padding:13px 16px;background:var(--panel)}
+  .invite-card .meta span{font-size:12.5px;color:var(--ink-dim)}
+  .invite-card .meta b{font-size:13px;color:var(--ink)}
+  .weekrow{display:flex;gap:10px;align-items:center;margin-top:2px}
+  .weekrow .thumb{width:44px;height:56px;border-radius:10px;overflow:hidden;flex:none;position:relative}
+  .weekrow p{font-size:13px;color:var(--ink-dim);line-height:1.45}
+  .circle-row{display:flex;gap:10px}
+  .friend{flex:1;background:var(--panel);border-radius:16px;overflow:hidden;cursor:default}
+  .friend .art{height:86px}
+  .friend .cap{padding:10px 12px;font-size:12px;color:var(--ink-dim);line-height:1.4}
+  .friend .cap b{color:var(--ink);font-weight:650}
+  /* ---------- Catalog ---------- */
+  .search{
+    margin-top:14px;display:flex;align-items:center;gap:9px;background:var(--panel);
+    border:1px solid var(--line);border-radius:13px;padding:11px 14px;color:var(--ink-faint);
+  }
+  .search input{background:none;border:none;outline:none;color:var(--ink);font-size:14px;font-family:inherit;width:100%}
+  .chips{display:flex;gap:8px;overflow-x:auto;padding:14px 20px 4px;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .cat-list{padding:10px 20px 8px;display:flex;flex-direction:column;gap:10px}
+  .cat-row{display:flex;align-items:center;gap:14px;background:var(--panel);border-radius:16px;padding:10px;cursor:pointer}
+  .cat-row .num{
+    width:64px;height:64px;flex:none;border-radius:12px;display:flex;align-items:center;justify-content:center;
+    font-weight:800;font-size:19px;letter-spacing:-.03em;color:rgba(8,8,10,.9);
+  }
+  .cat-row .tx b{display:block;font-size:15px;font-weight:700;letter-spacing:-.01em;line-height:1.25}
+  .cat-row .tx span{font-size:12px;color:var(--ink-faint)}
+  .cat-row .got{margin-left:auto;flex:none;font-size:11px;font-weight:700;color:var(--c-mint);
+    border:1px solid rgba(82,198,168,.4);padding:4px 8px;border-radius:999px}
+  /* ---------- Detail ---------- */
+  .backbar{display:flex;align-items:center;gap:8px;padding:2px 20px 10px;color:var(--ink-dim);font-size:14px;cursor:pointer;font-weight:600}
+  .hero{padding:34px 22px 30px}
+  .hero .bandtext{font-size:37px}
+  .hero .meta{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}
+  .hero .meta .chip{background:rgba(8,8,10,.18);border-color:rgba(8,8,10,.25);color:rgba(8,8,10,.85);cursor:default}
+  .detail-body{padding:18px 20px}
+  .mini-strip{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none}
+  .mini-strip::-webkit-scrollbar{display:none}
+  .mini-card{width:108px;flex:none;border-radius:13px;overflow:hidden;background:var(--panel)}
+  .mini-card .art{height:82px}
+  .mini-card .b{padding:7px 9px}
+  .mini-card .b .bandtext{font-size:10.5px}
+  .mini-card .d{padding:6px 9px 8px;font-size:10.5px;color:var(--ink-faint)}
+  .wall{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .wall .w-tile{border-radius:14px;overflow:hidden;background:var(--panel)}
+  .wall .art{height:128px}
+  .wall .w-cap{display:flex;align-items:center;justify-content:space-between;padding:9px 11px}
+  .wall .w-cap span{font-size:11.5px;color:var(--ink-dim)}
+  .felt{font-size:11px;font-weight:700;color:var(--ink-dim);border:1px solid var(--line);
+    padding:4px 8px;border-radius:999px;cursor:pointer;user-select:none;flex:none}
+  .felt.on{color:#F2A0A0;border-color:rgba(242,160,160,.45);background:rgba(197,53,52,.12)}
+  .wallnote{margin:16px 0 6px;font-size:12px;color:var(--ink-faint);text-align:center}
+  /* ---------- Collection ---------- */
+  .progress-wrap{margin-top:16px;background:var(--panel);border-radius:var(--radius);padding:16px}
+  .progress-wrap .row1{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}
+  .progress-wrap .row1 b{font-size:15px}
+  .progress-wrap .row1 span{font-size:12.5px;color:var(--ink-dim)}
+  .numgrid{display:grid;grid-template-columns:repeat(15,1fr);gap:5px}
+  .numgrid i{aspect-ratio:1;border-radius:4px;background:var(--panel2);display:block}
+  .stamp{border-radius:20px;overflow:hidden;background:var(--panel);margin-bottom:14px}
+  .stamp .art{height:150px}
+  .stamp .band{padding:15px 16px}
+  .stamp .band .bandtext{font-size:20px}
+  .stamp .note{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:12px 16px}
+  .stamp .note p{font-size:13px;color:var(--ink-dim);line-height:1.45}
+  .stamp .note time{font-size:11px;color:var(--ink-faint);flex:none}
+  .shared-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--c-mint);margin-right:5px}
+  .month-h{margin:22px 0 12px;font-size:13px;font-weight:700;color:var(--ink-faint);letter-spacing:.08em;text-transform:uppercase}
+  .recap-tease{
+    margin-top:18px;border-radius:var(--radius);padding:16px;display:flex;align-items:center;gap:13px;cursor:pointer;
+    background:linear-gradient(120deg,#33284d,#1d1930);border:1px solid #453a63;
+  }
+  .recap-tease .play{width:38px;height:38px;border-radius:50%;background:var(--ink);color:#111;
+    display:flex;align-items:center;justify-content:center;flex:none;font-size:15px}
+  .recap-tease b{display:block;font-size:14px}
+  .recap-tease span{font-size:12.5px;color:var(--ink-dim)}
+  /* ---------- Recap ---------- */
+  .player{
+    margin-top:16px;position:relative;border-radius:24px;overflow:hidden;background:#000;
+    aspect-ratio:9/12.5;cursor:pointer;
+  }
+  .beat{position:absolute;inset:0;opacity:0;transition:opacity .55s ease}
+  .beat.on{opacity:1}
+  .beat .art{position:absolute;inset:0}
+  .beat .art svg{width:100%;height:100%}
+  .beat.cardbeat{display:flex;align-items:center;padding:26px}
+  .beat.cardbeat .bandtext{font-size:31px}
+  .segs{position:absolute;top:12px;left:14px;right:14px;display:flex;gap:5px;z-index:5}
+  .segs i{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.28);overflow:hidden;display:block}
+  .segs i b{display:block;height:100%;width:0%;background:#fff;border-radius:3px}
+  .bigplay{
+    position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:6;
+    background:rgba(0,0,0,.35);backdrop-filter:blur(2px);transition:opacity .3s;
+  }
+  .bigplay.hide{opacity:0;pointer-events:none}
+  .bigplay i{width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.94);color:#111;
+    display:flex;align-items:center;justify-content:center;font-size:22px;font-style:normal;padding-left:4px}
+  .recap-btns{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+  /* ---------- capture overlay ---------- */
+  .overlay{
+    position:absolute;inset:0;z-index:60;background:rgba(8,8,11,.55);backdrop-filter:blur(3px);
+    display:none;align-items:flex-end;
+  }
+  .overlay.open{display:flex}
+  .sheet-card{
+    width:100%;background:#141419;border-radius:26px 26px 0 0;padding:10px 20px 30px;
+    max-height:88%;overflow-y:auto;animation:up .34s cubic-bezier(.2,.9,.3,1);
+  }
+  @keyframes up{from{transform:translateY(60px);opacity:.4}to{transform:none;opacity:1}}
+  .grab{width:38px;height:4px;border-radius:4px;background:#33333c;margin:4px auto 16px}
+  .cap-head{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+  .cap-head .dot{width:34px;height:34px;border-radius:9px;flex:none;display:flex;align-items:center;justify-content:center;
+    font-size:12px;font-weight:800;color:rgba(8,8,10,.9)}
+  .cap-head b{font-size:15px;letter-spacing:-.01em}
+  .cap-head span{display:block;font-size:11.5px;color:var(--ink-faint);font-weight:600;letter-spacing:.1em;text-transform:uppercase}
+  .pickgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .pick{border-radius:14px;overflow:hidden;position:relative;cursor:pointer;height:118px;border:2px solid transparent}
+  .pick.words{background:var(--panel);display:flex;align-items:center;justify-content:center;
+    color:var(--ink-dim);font-size:13px;font-weight:650}
+  .pick.sel{border-color:var(--ink)}
+  .pick .camtag{position:absolute;left:8px;bottom:8px;font-size:10px;font-weight:700;background:rgba(0,0,0,.45);
+    color:#fff;padding:3px 7px;border-radius:6px}
+  .field{margin-top:14px}
+  .field textarea{
+    width:100%;background:var(--panel);border:1px solid var(--line);border-radius:13px;color:var(--ink);
+    font-family:inherit;font-size:14px;padding:13px;resize:none;height:78px;outline:none;line-height:1.45;
+  }
+  .togglerow{display:flex;align-items:center;justify-content:space-between;margin:16px 2px 18px}
+  .togglerow b{font-size:14px;display:block}
+  .togglerow span{font-size:12px;color:var(--ink-faint)}
+  .switch{width:50px;height:30px;border-radius:999px;background:#2A2A33;position:relative;cursor:pointer;flex:none;transition:background .25s}
+  .switch::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .25s}
+  .switch.on{background:var(--c-mint)}
+  .switch.on::after{left:23px}
+  .result-card{border-radius:18px;overflow:hidden;margin-bottom:14px}
+  .result-card .art{height:150px}
+  .result-card .band{padding:16px}
+  .result-card .band .bandtext{font-size:22px}
+  .result-card .rnote{background:var(--panel);padding:12px 16px;font-size:13px;color:var(--ink-dim)}
+  .kept-line{text-align:center;margin:6px 0 16px;font-size:14px;color:var(--ink-dim)}
+  .kept-line b{color:var(--ink)}
+  .capstep{display:none}
+  .capstep.on{display:block}
+  /* ---------- plus sheet ---------- */
+  .perk{display:flex;gap:11px;align-items:flex-start;margin-bottom:13px}
+  .perk i{color:var(--c-gold);font-style:normal;font-size:14px;flex:none;margin-top:1px}
+  .perk div b{font-size:14px;display:block}
+  .perk div span{font-size:12.5px;color:var(--ink-dim);line-height:1.4}
+  .prices{display:flex;gap:9px;margin:18px 0 6px}
+  .price{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 8px;text-align:center;cursor:pointer}
+  .price.hot{border-color:var(--c-gold);background:rgba(217,161,59,.1)}
+  .price b{display:block;font-size:15px}
+  .price span{font-size:11px;color:var(--ink-dim)}
+  .price .save{color:var(--c-gold);font-weight:700}
+  /* ---------- tabbar ---------- */
+  .tabbar{
+    position:absolute;left:0;right:0;bottom:0;height:86px;z-index:50;
+    display:flex;align-items:flex-start;justify-content:space-around;padding:12px 8px 0;
+    background:linear-gradient(to top, rgba(10,10,13,.97) 70%, rgba(10,10,13,0));
+  }
+  .tab{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10.5px;font-weight:650;
+    color:var(--ink-faint);cursor:pointer;width:62px;user-select:none}
+  .tab svg{width:23px;height:23px}
+  .tab.active{color:var(--ink)}
+  .tab.cap{margin-top:-14px}
+  .tab.cap .plus{
+    width:52px;height:52px;border-radius:50%;background:var(--ink);color:#111;display:flex;
+    align-items:center;justify-content:center;font-size:24px;font-weight:600;
+    box-shadow:0 8px 24px rgba(242,241,236,.18);
+  }
+  /* ---------- toast ---------- */
+  .toast{
+    position:absolute;left:50%;bottom:104px;transform:translateX(-50%) translateY(16px);z-index:70;
+    background:#26262E;color:var(--ink);font-size:13px;font-weight:600;padding:11px 18px;border-radius:999px;
+    opacity:0;transition:all .3s;pointer-events:none;white-space:nowrap;max-width:88%;overflow:hidden;text-overflow:ellipsis;
+    box-shadow:0 10px 30px rgba(0,0,0,.5);
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  @media (max-width:860px){ .side{display:none} body{padding:0;gap:0} .phone{border-radius:0;box-shadow:none;width:100vw;height:100dvh} }
+</style>
+</head>
+<body>
+
+<aside class="side">
+  <h1>savor<span>.</span></h1>
+  <p class="tag">Clickable concept v0.1 — a numbered catalog of life's small joys, born from <em>app_idea_reels1.mov</em>. Personal-first memory journal, opt-in social walls.</p>
+  <ul>
+    <li>Tap the <b>full-moon nudge</b> or any catalog entry</li>
+    <li>Hit <b>＋</b> to capture a moment (try the share toggle)</li>
+    <li>Watch the <b>Recap</b> — the reel format, rebuilt from your moments</li>
+    <li>Tap <b>Save video · HD</b> to peek at the Savor+ paywall</li>
+  </ul>
+  <div class="swatches">
+    <i style="background:#C53534"></i><i style="background:#394A91"></i><i style="background:#52C6A8"></i>
+    <i style="background:#585A8E"></i><i style="background:#E27F6A"></i><i style="background:#FF7613"></i>
+    <i style="background:#575671"></i><i style="background:#D9A13B"></i>
+  </div>
+  <p class="foot">Palette sampled pixel-for-pixel from the reel. All data is fake; nothing persists.</p>
+</aside>
+
+<div class="phone">
+  <div class="status">
+    <span>9:41</span>
+    <svg width="46" height="12" viewBox="0 0 46 12" fill="none">
+      <rect x="0" y="4" width="2.5" height="8" rx="1" fill="#F2F1EC"/><rect x="4" y="2.5" width="2.5" height="9.5" rx="1" fill="#F2F1EC"/>
+      <rect x="8" y="1" width="2.5" height="11" rx="1" fill="#F2F1EC"/><rect x="12" y="0" width="2.5" height="12" rx="1" fill="#F2F1EC" opacity=".35"/>
+      <path d="M25 4.5a6.5 6.5 0 0 1 8 0l-1.3 1.6a4.5 4.5 0 0 0-5.4 0L25 4.5Zm2.2 2.7a3.2 3.2 0 0 1 3.6 0L29 9.5l-1.8-2.3Z" fill="#F2F1EC"/>
+      <rect x="37" y="1.5" width="8" height="9" rx="2.5" stroke="#F2F1EC" opacity=".5"/><rect x="38.5" y="3" width="4.5" height="6" rx="1" fill="#F2F1EC"/>
+    </svg>
+  </div>
+
+  <!-- ============ TODAY ============ -->
+  <section class="screen active" id="scr-today">
+    <div class="pad">
+      <div class="today-head">
+        <div>
+          <div class="eyebrow">Tuesday, July 22</div>
+          <div class="h-big">Today</div>
+        </div>
+        <span class="pill-plus" onclick="openPlus()">✦ Savor+</span>
+      </div>
+
+      <div class="nudge" onclick="openDetail(600)">
+        <div class="moonball"></div>
+        <div><b>Full moon tonight, 9:52pm</b><span>A good night for №600. Clear skies expected.</span></div>
+      </div>
+
+      <div class="sec-title">Today's invitation <small>changes daily</small></div>
+      <div class="invite-card" onclick="openDetail(386)">
+        <div class="art" id="invite-art"></div>
+        <div class="band" style="background:#575671"><div class="bandtext">386. The smell after it rains.</div></div>
+        <div class="meta"><span>Solitude & Quiet · savored by 268 people</span><b>Savor it →</b></div>
+      </div>
+
+      <div class="sec-title">This week</div>
+      <div class="weekrow" id="weekrow"></div>
+
+      <div class="sec-title">From your circle <small>4 friends</small></div>
+      <div class="circle-row">
+        <div class="friend"><div class="art" id="friend-art-1"></div><div class="cap"><b>Mina</b> savored №128 — "quiet before the office"</div></div>
+        <div class="friend"><div class="art" id="friend-art-2"></div><div class="cap"><b>Dana</b> savored №67 — "no city lights out here"</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CATALOG ============ -->
+  <section class="screen" id="scr-catalog">
+    <div class="pad">
+      <div class="eyebrow">The catalog</div>
+      <div class="h-big">300 small joys</div>
+      <div class="search">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2.4"/><path d="m16.5 16.5 4.5 4.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+        <input id="searchbox" placeholder="Search a feeling…" oninput="renderCatalog()">
+      </div>
+    </div>
+    <div class="chips" id="catchips"></div>
+    <div class="cat-list" id="catlist"></div>
+    <p class="wallnote">Missing one? Suggest it — a few new numbers are minted every month.</p>
+  </section>
+
+  <!-- ============ DETAIL ============ -->
+  <section class="screen" id="scr-detail">
+    <div class="backbar" onclick="showScreen(state.backTo)">‹ Back</div>
+    <div class="hero" id="detail-hero"></div>
+    <div class="detail-body">
+      <button class="btn" id="detail-cta">Savor this moment</button>
+      <div id="detail-mine-wrap">
+        <div class="sec-title">Your moments</div>
+        <div class="mini-strip" id="detail-mine"></div>
+      </div>
+      <div class="sec-title">The wall <small>shared by others</small></div>
+      <div class="wall" id="detail-wall"></div>
+      <p class="wallnote">First names only. No counts, no comments — just "felt this."</p>
+    </div>
+  </section>
+
+  <!-- ============ COLLECTION ============ -->
+  <section class="screen" id="scr-collection">
+    <div class="pad">
+      <div class="eyebrow">My moments</div>
+      <div class="h-big">Collected</div>
+      <div class="progress-wrap">
+        <div class="row1"><b id="prog-label">47 of 300 savored</b><span>since March 2026</span></div>
+        <div class="numgrid" id="numgrid"></div>
+      </div>
+      <div class="recap-tease" onclick="showScreen('scr-recap')">
+        <div class="play">▶</div>
+        <div><b>Your July, so far</b><span>5 moments · ready to watch & share</span></div>
+      </div>
+      <div id="timeline"></div>
+    </div>
+  </section>
+
+  <!-- ============ RECAP ============ -->
+  <section class="screen" id="scr-recap">
+    <div class="pad">
+      <div class="eyebrow">Recap</div>
+      <div class="h-big">July, savored.</div>
+      <div class="subnote">5 moments · 13 seconds · made automatically</div>
+      <div class="player" id="player" onclick="togglePlay()">
+        <div class="segs" id="segs"></div>
+        <div class="bigplay" id="bigplay"><i>▶</i></div>
+      </div>
+      <div class="recap-btns">
+        <button class="btn" style="background:var(--ink)" onclick="event.stopPropagation();openPlus()">Save video · HD&nbsp;&nbsp;<span class="pill-plus">✦ Savor+</span></button>
+        <button class="btn ghost" onclick="toast('Exported a 9:16 story card (mockup)')">Share to Stories · free</button>
+      </div>
+      <p class="wallnote">Free plan: one recap a month, 720p with wordmark.</p>
+    </div>
+  </section>
+
+  <!-- ============ CAPTURE OVERLAY ============ -->
+  <div class="overlay" id="capture" onclick="if(event.target===this)closeCapture()">
+    <div class="sheet-card">
+      <div class="grab"></div>
+      <div class="cap-head">
+        <div class="dot" id="cap-dot">600</div>
+        <div><span>Savoring</span><b id="cap-title">Seeing a full moon.</b></div>
+      </div>
+
+      <div class="capstep on" id="step-1">
+        <div class="sec-title" style="margin-top:4px">Add what you saw</div>
+        <div class="pickgrid" id="pickgrid"></div>
+        <p class="wallnote">Camera & library are decorative in this mockup — pick a sample.</p>
+      </div>
+
+      <div class="capstep" id="step-2">
+        <div style="border-radius:14px;overflow:hidden;height:130px;margin-top:6px" id="cap-preview"></div>
+        <div class="field"><textarea id="cap-note" placeholder="What made it worth keeping? (optional)"></textarea></div>
+        <div class="togglerow">
+          <div><b>Also share to the wall</b><span id="share-sub">Off — this stays just for you</span></div>
+          <div class="switch" id="share-switch" onclick="toggleShare()"></div>
+        </div>
+        <button class="btn" id="cap-save">Keep this moment</button>
+      </div>
+
+      <div class="capstep" id="step-3">
+        <div class="result-card" id="cap-result"></div>
+        <p class="kept-line" id="kept-line">Kept. <b>№600</b> joins your collection.</p>
+        <button class="btn ghost" onclick="finishCapture()">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ SAVOR+ SHEET ============ -->
+  <div class="overlay" id="plus" onclick="if(event.target===this)closePlus()">
+    <div class="sheet-card">
+      <div class="grab"></div>
+      <div style="text-align:center;margin-bottom:18px">
+        <span class="pill-plus" style="font-size:13px;padding:6px 12px">✦ Savor+</span>
+        <div class="h-big" style="font-size:24px;margin-top:10px">Keep it beautifully</div>
+        <div class="subnote">Sharing stays free, forever. Plus is for keeping.</div>
+      </div>
+      <div class="perk"><i>✦</i><div><b>HD recaps, unlimited</b><span>Music beds, custom pacing, no wordmark</span></div></div>
+      <div class="perk"><i>✦</i><div><b>Moment alerts</b><span>Full moons, golden hour, "it just rained near you"</span></div></div>
+      <div class="perk"><i>✦</i><div><b>Your year, savored</b><span>Extended Wrapped-style recap every December</span></div></div>
+      <div class="perk"><i>✦</i><div><b>Widgets, icons & palettes</b><span>Today's invitation on your home screen</span></div></div>
+      <div class="perk"><i>✦</i><div><b>Full-quality backup</b><span>Every capture, safe across devices</span></div></div>
+      <div class="prices">
+        <div class="price" onclick="fakeBuy()"><b>$3.99</b><span>monthly</span></div>
+        <div class="price hot" onclick="fakeBuy()"><b>$24.99</b><span>yearly · <span class="save">save 48%</span></span></div>
+        <div class="price" onclick="fakeBuy()"><b>$59</b><span>lifetime</span></div>
+      </div>
+      <p class="wallnote">Mockup only — nothing is charged.</p>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- ============ TAB BAR ============ -->
+  <nav class="tabbar">
+    <div class="tab active" data-scr="scr-today" onclick="showScreen('scr-today')">
+      <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="4.2" stroke="currentColor" stroke-width="2"/><path d="M12 2.5v2.8M12 18.7v2.8M2.5 12h2.8M18.7 12h2.8M5.3 5.3l2 2M16.7 16.7l2 2M18.7 5.3l-2 2M7.3 16.7l-2 2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      Today
+    </div>
+    <div class="tab" data-scr="scr-catalog" onclick="showScreen('scr-catalog')">
+      <svg viewBox="0 0 24 24" fill="none"><rect x="3.2" y="3.2" width="7.4" height="7.4" rx="2" stroke="currentColor" stroke-width="2"/><rect x="13.4" y="3.2" width="7.4" height="7.4" rx="2" stroke="currentColor" stroke-width="2"/><rect x="3.2" y="13.4" width="7.4" height="7.4" rx="2" stroke="currentColor" stroke-width="2"/><rect x="13.4" y="13.4" width="7.4" height="7.4" rx="2" stroke="currentColor" stroke-width="2"/></svg>
+      Catalog
+    </div>
+    <div class="tab cap" onclick="openCapture(600)"><div class="plus">＋</div></div>
+    <div class="tab" data-scr="scr-collection" onclick="showScreen('scr-collection')">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M6 3.5h12a1.5 1.5 0 0 1 1.5 1.5v15.2l-7.5-4-7.5 4V5A1.5 1.5 0 0 1 6 3.5Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+      Moments
+    </div>
+    <div class="tab" data-scr="scr-recap" onclick="showScreen('scr-recap')">
+      <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="4.5" width="18" height="15" rx="3.5" stroke="currentColor" stroke-width="2"/><path d="m10.2 9.2 4.4 2.8-4.4 2.8V9.2Z" fill="currentColor"/></svg>
+      Recap
+    </div>
+  </nav>
+</div>
+
+<script>
+/* ============================== data ============================== */
+const CATS = {
+  'Sky & Nature':'#394A91','People & Love':'#C53534','Senses':'#52C6A8','Food & Drink':'#E27F6A',
+  'Seasons':'#FF7613','Solitude & Quiet':'#575671','Firsts & Lasts':'#7D5BA6','Everyday Magic':'#D9A13B'
+};
+const ITEMS = [
+  {n:600,t:'Seeing a full moon.',cat:'Sky & Nature',c:'#585A8E',art:'moon',count:247,mine:true},
+  {n:67, t:'Star-gazing.',cat:'Sky & Nature',c:'#394A91',art:'stars',count:312,mine:true},
+  {n:148,t:'Clouds that look like something.',cat:'Sky & Nature',c:'#6A74B9',art:'clouds',count:128},
+  {n:496,t:'When a person hugs back tighter.',cat:'People & Love',c:'#C53534',art:'window',count:391},
+  {n:569,t:'Kept pinky-promises.',cat:'People & Love',c:'#FF7613',art:'gift',count:173},
+  {n:350,t:'Handmade gifts.',cat:'People & Love',c:'#E27F6A',art:'gift',count:205,mine:true},
+  {n:91, t:'Laughing until your stomach hurts.',cat:'People & Love',c:'#B84A43',art:'window',count:356},
+  {n:485,t:'The way hair looks underwater.',cat:'Senses',c:'#52C6A8',art:'sea',count:189},
+  {n:386,t:'The smell after it rains.',cat:'Senses',c:'#575671',art:'rain',count:268,mine:true},
+  {n:44, t:'Clean sheets on tired legs.',cat:'Senses',c:'#3FA98F',art:'sheets',count:154},
+  {n:233,t:'Warm laundry, straight from the dryer.',cat:'Senses',c:'#45B098',art:'sheets',count:142},
+  {n:128,t:'The first sip of morning coffee.',cat:'Food & Drink',c:'#D97355',art:'coffee',count:402,mine:true},
+  {n:302,t:'Bread fresh out of the oven.',cat:'Food & Drink',c:'#E08A5F',art:'bread',count:217},
+  {n:77, t:'Dinner that tastes like home.',cat:'Food & Drink',c:'#E27F6A',art:'bread',count:233},
+  {n:240,t:'Crunching through fallen leaves.',cat:'Seasons',c:'#FF7613',art:'leaves',count:301,mine:true},
+  {n:505,t:'The first warm day of spring.',cat:'Seasons',c:'#F5921F',art:'clouds',count:275},
+  {n:212,t:'The first snowfall of the year.',cat:'Seasons',c:'#DE7A2B',art:'snow',count:330},
+  {n:155,t:'Reading while it storms outside.',cat:'Solitude & Quiet',c:'#575671',art:'window',count:186},
+  {n:411,t:'A walk with no destination.',cat:'Solitude & Quiet',c:'#6B6885',art:'road',count:149},
+  {n:58, t:'The house to yourself.',cat:'Solitude & Quiet',c:'#4E4C66',art:'window',count:121},
+  {n:333,t:'First light on a road trip.',cat:'Firsts & Lasts',c:'#7D5BA6',art:'road',count:164},
+  {n:19, t:'The last day of school feeling.',cat:'Firsts & Lasts',c:'#8A67B8',art:'clouds',count:209},
+  {n:274,t:'Green lights all the way home.',cat:'Everyday Magic',c:'#D9A13B',art:'road',count:251},
+  {n:590,t:'Finding money in an old jacket.',cat:'Everyday Magic',c:'#C99433',art:'gift',count:168},
+];
+const byN = n => ITEMS.find(i=>i.n===n);
+let myMoments = [
+  {n:600,note:'It followed us the whole drive home.',date:'Jul 10',shared:true, v:1},
+  {n:386,note:'Petrichor on 5th Avenue.',date:'Jul 8',shared:false,v:2},
+  {n:128,note:'First quiet morning in weeks.',date:'Jul 2',shared:false,v:1},
+  {n:67, note:'Perseids practice run with Dana.',date:'Jun 21',shared:true,v:3},
+  {n:350,note:'Mina made a mixtape. A CD. In 2026.',date:'Jun 14',shared:false,v:2},
+  {n:240,note:'Officially fall, whatever the calendar says.',date:'Jun 2',shared:false,v:1},
+];
+const WALL_NAMES = ['Mina · Seoul','Dana · Portland','Jae','Sam · Austin','Noor','Alex · Kyoto'];
+
+/* ============================== tiny prng + art ============================== */
+function rng(seed){let s=(seed*2654435761)>>>0||1;return()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}}
+const G=(id,stops)=>`<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">${stops.map(s=>`<stop offset="${s[0]}" stop-color="${s[1]}"/>`).join('')}</linearGradient></defs>`;
+function art(kind,v=1,wide=false){
+  const r=rng(v*7+kind.length), J=(a,b)=>a+r()*(b-a), id=kind+v+Math.floor(r()*999);
+  const vb=wide?'0 22 120 88':'0 0 120 160';
+  let inner='';
+  if(kind==='moon'){
+    inner=G(id,[[0,'#0B1026'],[1,'#2A3157']])+`<rect width="120" height="160" fill="url(#${id})"/>`;
+    for(let i=0;i<22;i++)inner+=`<circle cx="${J(4,116)}" cy="${J(4,110)}" r="${J(.3,.9)}" fill="#DDE3FF" opacity="${J(.3,.9)}"/>`;
+    const mx=J(38,80),my=J(48,68);
+    inner+=`<circle cx="${mx}" cy="${my}" r="17" fill="#F5EFD8" opacity=".25"/><circle cx="${mx}" cy="${my}" r="13" fill="#F5EFD8"/><circle cx="${mx-4}" cy="${my-3}" r="2.2" fill="#DAD2B4"/><circle cx="${mx+3}" cy="${my+4}" r="1.5" fill="#DAD2B4"/>`;
+    inner+=`<ellipse cx="${J(20,90)}" cy="${J(80,100)}" rx="34" ry="7" fill="#3A4067" opacity=".8"/><ellipse cx="${J(40,110)}" cy="${J(115,140)}" rx="42" ry="8" fill="#2E3454" opacity=".9"/>`;
+  }else if(kind==='stars'){
+    inner=G(id,[[0,'#0A0E22'],[1,'#1D2547']])+`<rect width="120" height="160" fill="url(#${id})"/>`;
+    for(let i=0;i<46;i++)inner+=`<circle cx="${J(2,118)}" cy="${J(2,120)}" r="${J(.3,1.1)}" fill="#E8ECFF" opacity="${J(.35,1)}"/>`;
+    inner+=`<line x1="${J(10,50)}" y1="${J(30,48)}" x2="${J(60,110)}" y2="${J(48,70)}" stroke="#E8ECFF" stroke-width=".7" opacity=".8"/>`;
+    inner+=`<path d="M0 132 L34 ${J(108,120)} L70 ${J(118,128)} L120 ${J(104,116)} V160 H0 Z" fill="#0A0D1C"/>`;
+  }else if(kind==='rain'){
+    inner=G(id,[[0,'#3E4257'],[1,'#5A5E74']])+`<rect width="120" height="160" fill="url(#${id})"/>`;
+    for(let i=0;i<9;i++)inner+=`<circle cx="${J(8,112)}" cy="${J(58,96)}" r="${J(4,8)}" fill="${['#8E5F74','#7FA37E','#9C6F82'][i%3]}" opacity="${J(.25,.4)}"/>`;
+    inner+=`<ellipse cx="60" cy="142" rx="54" ry="9" fill="#8E93AC" opacity=".5"/><ellipse cx="${J(30,80)}" cy="142" rx="16" ry="3" fill="#C6CADF" opacity=".35"/>`;
+    for(let i=0;i<38;i++){const x=J(2,118),y=J(-4,132);inner+=`<line x1="${x}" y1="${y}" x2="${x-1.6}" y2="${y+J(8,13)}" stroke="#D8DCEC" stroke-width=".7" opacity="${J(.2,.5)}"/>`}
+  }else if(kind==='coffee'){
+    inner=G(id,[[0,'#A87A52'],[1,'#7C563A']])+`<rect width="120" height="160" fill="url(#${id})"/>`;
+    inner+=`<circle cx="60" cy="80" r="34" fill="#EFE9DC"/><circle cx="60" cy="80" r="27" fill="#3D2415"/><ellipse cx="52" cy="72" rx="9" ry="5" fill="#5C3A22" opacity=".9"/>`;
+    inner+=`<path d="M46 40c4-6 0-10 4-16M60 36c4-6 0-10 4-16M74 40c4-6 0-10 4-16" stroke="#F6F1E6" stroke-width="2.4" stroke-linecap="round" opacity=".65" fill="none"/>`;
+    inner+=`<rect x="90" y="74" width="14" height="12" rx="6" fill="#EFE9DC"/>`;
+  }else if(kind==='gift'){
+    inner=G(id,[[0,'#EDE2CE'],[1,'#E0D0B4']])+`<rect width="120" height="160" fill="url(#${id})"/>`;
+    const cols=['#FFFDF7','#F6E8E8','#EAD9C9','#FFF6E8'];
+    for(let i=0;i<5;i++){const x=J(4,70),y=J(8,110),rot=J(-18,18);
+      inner+=`<g transform="rotate(${rot} ${x+22} ${y+15})"><rect x="${x}" y="${y}" width="46" height="32" rx="3" fill="${cols[i%4]}" stroke="#D9C6A8" stroke-width=".8"/><line x1="${x+6}" y1="${y+10}" x2="${x+38}" y2="${y+10}" stroke="#C9A9A0" stroke-width="1.4" opacity=".8"/><line x1="${x+6}" y1="${y+17}" x2="${x+30}" y2="${y+17}" stroke="#C9A9A0" stroke-width="1.4" opacity=".6"/></g>`}
+    inner+=`<path d="M92 30a5 5 0 0 1 9 0c2-4 9-2 9 2 0 5-9 10-9 10s-9-5-9-9Z" fill="#D6675C" transform="rotate(${J(-15,15)} 98 34)"/>`;
+    inner+=`<path d="M20 128a4 4 0 0 1 7.4 0c1.8-3.4 7.6-1.6 7.6 1.6 0 4-7.5 8.4-7.5 8.4s-7.5-4.2-7.5-7.6Z" fill="#D6675C" opacity=".85"/>`;
+  }else if(kind==='leaves'){
+    inner=G(id,[[0,'#C25E1E'],[1,'#8F3F14']])+`<rect width="120" height="160" fill="url(#${id})"/>`;
+    const lc=['#E8912D','#D9741F','#B85418','#EFB04A'];
+    for(let i=0;i<12;i++){const x=J(4,108),y=J(6,146),s=J(.7,1.5),rot=J(0,360);
+      inner+=`<path transform="translate(${x} ${y}) scale(${s}) rotate(${rot})" d="M0 0c6-2 12 2 12 9 0 6-6 10-12 8-2-5-2-12 0-17Z" fill="${lc[i%4]}" opacity="${J(.75,1)}"/>`}
+  }else if(kind==='window'){
+    inner=G(id,[[0,'#161222'],[1,'#241B2E']])+`<rect width="120" height="160" fill="url(#${id})"/>`;
+    inner+=`<rect x="30" y="26" width="60" height="78" rx="4" fill="#F5C871" opacity=".92"/><line x1="60" y1="26" x2="60" y2="104" stroke="#241B2E" stroke-width="3"/><line x1="30" y1="66" x2="90" y2="66" stroke="#241B2E" stroke-width="3"/>`;
+    inner+=`<polygon points="30,104 90,104 112,160 8,160" fill="#F5C871" opacity=".16"/>`;
+    inner+=`<circle cx="${J(38,80)}" cy="${J(120,140)}" r="3" fill="#F5C871" opacity=".5"/>`;
+  }else if(kind==='sea'){
+    inner=G(id,[[0,'#2E8F86'],[1,'#155B62']])+`<rect width="120" height="160" fill="url(#${id})"/>`;
+    for(let i=0;i<7;i++){const y=J(14,150);inner+=`<path d="M-4 ${y} q 14 ${J(-7,7)} 30 0 t 30 0 t 30 0 t 40 0" stroke="#BFE9DE" stroke-width="${J(.7,1.6)}" fill="none" opacity="${J(.2,.55)}"/>`}
+    inner+=`<circle cx="${J(24,96)}" cy="${J(24,60)}" r="${J(6,10)}" fill="#F2EFC9" opacity=".5"/>`;
+    for(let i=0;i<9;i++)inner+=`<circle cx="${J(6,114)}" cy="${J(8,150)}" r="${J(.7,1.6)}" fill="#EAF7EF" opacity="${J(.3,.7)}"/>`;
+  }else if(kind==='road'){
+    inner=G(id,[[0,'#241B41'],[.62,'#7A3E56'],[1,'#C96F4A']])+`<rect width="120" height="160" fill="url(#${id})"/>`;
+    inner+=`<circle cx="${J(40,80)}" cy="74" r="11" fill="#F6C46B" opacity=".9"/>`;
+    inner+=`<polygon points="0,160 120,160 70,80 50,80" fill="#1B1526"/><line x1="60" y1="160" x2="60" y2="82" stroke="#F6C46B" stroke-width="2.2" stroke-dasharray="7 8" opacity=".8"/>`;
+    inner+=`<rect x="0" y="78" width="120" height="3" fill="#12101F" opacity=".7"/>`;
+  }else if(kind==='snow'){
+    inner=G(id,[[0,'#B9C4D8'],[1,'#8D9AB5']])+`<rect width="120" height="160" fill="url(#${id})"/>`;
+    inner+=`<polygon points="8,98 34,70 60,98" fill="#5E6A85"/><polygon points="46,102 78,66 112,102" fill="#4E5972"/><rect x="8" y="98" width="104" height="62" fill="#EEF3FA"/>`;
+    inner+=`<polygon points="8,98 34,70 60,98" fill="#EEF3FA" opacity=".35" transform="translate(0,-4)"/>`;
+    for(let i=0;i<30;i++)inner+=`<circle cx="${J(2,118)}" cy="${J(2,150)}" r="${J(.8,2)}" fill="#FFFFFF" opacity="${J(.5,1)}"/>`;
+  }else if(kind==='clouds'){
+    inner=G(id,[[0,'#5D74C4'],[1,'#8FA3DA']])+`<rect width="120" height="160" fill="url(#${id})"/>`;
+    for(let i=0;i<4;i++){const x=J(10,80),y=J(20,120),s=J(.8,1.6);
+      inner+=`<g transform="translate(${x} ${y}) scale(${s})" opacity="${J(.8,1)}"><ellipse cx="0" cy="0" rx="17" ry="9" fill="#F4F6FD"/><ellipse cx="13" cy="-4" rx="12" ry="8" fill="#F4F6FD"/><ellipse cx="-12" cy="-2" rx="10" ry="7" fill="#F4F6FD"/></g>`}
+  }else if(kind==='sheets'){
+    inner=G(id,[[0,'#DCE7EA'],[1,'#B7C9CF']])+`<rect width="120" height="160" fill="url(#${id})"/>`;
+    for(let i=0;i<6;i++){const y=14+i*24;inner+=`<path d="M-6 ${y} q 26 ${J(-13,13)} 62 ${J(-6,6)} t 70 ${J(-9,9)}" stroke="#F7FAFB" stroke-width="${J(5,10)}" fill="none" opacity=".85" stroke-linecap="round"/>`}
+    inner+=`<circle cx="${J(80,104)}" cy="${J(20,40)}" r="9" fill="#F2D8A0" opacity=".55"/>`;
+  }else if(kind==='bread'){
+    inner=G(id,[[0,'#8A5A36'],[1,'#5E3B22']])+`<rect width="120" height="160" fill="url(#${id})"/>`;
+    inner+=`<ellipse cx="60" cy="80" rx="38" ry="26" fill="#DFA35C"/><ellipse cx="60" cy="74" rx="36" ry="22" fill="#EDBD7A"/>`;
+    inner+=`<path d="M38 68q22-12 44 0M42 80q18-10 36 0M48 90q12-7 24 0" stroke="#B27C42" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
+    inner+=`<path d="M28 44c3-5 0-8 3-13M40 40c3-5 0-8 3-13" stroke="#F6EBD7" stroke-width="2" stroke-linecap="round" opacity=".55" fill="none"/>`;
+  }
+  return `<svg viewBox="${vb}" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">${inner}</svg>`;
+}
+function artDiv(el,kind,v){el.innerHTML=`<div class="tile-art">${art(kind,v)}</div>`}
+
+/* ============================== state + router ============================== */
+const state={screen:'scr-today',backTo:'scr-catalog',detail:600,cat:'All',capture:null};
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id));
+  document.querySelectorAll('.tab[data-scr]').forEach(t=>t.classList.toggle('active',t.dataset.scr===id));
+  if(id!=='scr-detail')state.screen=id;
+  if(id==='scr-recap'){buildRecap()} else {stopRecap()}
+  document.getElementById(id).scrollTop=0;
+}
+function toast(msg){
+  const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
+  clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2600);
+}
+
+/* ============================== catalog ============================== */
+function renderChips(){
+  const wrap=document.getElementById('catchips');
+  wrap.innerHTML=['All',...Object.keys(CATS)].map(c=>
+    `<span class="chip ${state.cat===c?'on':''}" onclick="state.cat='${c}';renderChips();renderCatalog()">${c==='All'?'All':`<i style="width:8px;height:8px;border-radius:50%;background:${CATS[c]};display:inline-block"></i>${c}`}</span>`).join('');
+}
+function renderCatalog(){
+  const q=(document.getElementById('searchbox').value||'').toLowerCase();
+  const list=ITEMS.filter(i=>(state.cat==='All'||i.cat===state.cat)&&(!q||i.t.toLowerCase().includes(q)||String(i.n).includes(q)));
+  document.getElementById('catlist').innerHTML=list.map(i=>`
+    <div class="cat-row" onclick="openDetail(${i.n})">
+      <div class="num" style="background:${i.c}">${i.n}</div>
+      <div class="tx"><b>${i.t}</b><span>${i.cat} · ${i.count} savored</span></div>
+      ${i.mine?'<span class="got">✓ yours</span>':''}
+    </div>`).join('');
+}
+
+/* ============================== detail ============================== */
+function openDetail(n){
+  const it=byN(n); if(!it)return;
+  state.detail=n; state.backTo=state.screen==='scr-detail'?state.backTo:state.screen;
+  document.getElementById('detail-hero').style.background=it.c;
+  document.getElementById('detail-hero').innerHTML=
+    `<div class="bandtext">${it.n}. ${it.t}</div>
+     <div class="meta"><span class="chip">${it.cat}</span><span class="chip">${it.count} people have savored this</span></div>`;
+  const cta=document.getElementById('detail-cta');
+  cta.style.background=it.c; cta.onclick=()=>openCapture(n);
+  const mine=myMoments.filter(m=>m.n===n);
+  document.getElementById('detail-mine-wrap').style.display=mine.length?'block':'none';
+  document.getElementById('detail-mine').innerHTML=mine.map(m=>{
+    const mi=byN(m.n);return `<div class="mini-card"><div class="art">${art(mi.art,m.v,true)}</div>
+      <div class="b" style="background:${mi.c}"><div class="bandtext">${mi.n}. ${mi.t}</div></div>
+      <div class="d">${m.date}${m.shared?' · <span style="color:var(--c-mint)">on the wall</span>':''}</div></div>`}).join('');
+  document.getElementById('detail-wall').innerHTML=WALL_NAMES.map((nm,ix)=>`
+    <div class="w-tile"><div class="art">${art(it.art,ix+10)}</div>
+      <div class="w-cap"><span>${nm}</span><span class="felt" onclick="this.classList.toggle('on');this.textContent=this.classList.contains('on')?'♥ felt this':'♡ felt this'">♡ felt this</span></div>
+    </div>`).join('');
+  showScreen('scr-detail');
+}
+
+/* ============================== collection ============================== */
+function renderCollection(){
+  const grid=document.getElementById('numgrid');
+  const seed=rng(11); let cells='';
+  for(let i=0;i<45;i++){
+    const on=seed()<.27, col=Object.values(CATS)[Math.floor(seed()*8)];
+    cells+=`<i style="${on?`background:${col}`:''}"></i>`;
+  }
+  grid.innerHTML=cells;
+  document.getElementById('prog-label').textContent=`${41+myMoments.length} of 300 savored`;
+  const tl=document.getElementById('timeline');
+  const months={};
+  myMoments.forEach(m=>{const mo=m.date.startsWith('Jul')?'July 2026':'June 2026';(months[mo]=months[mo]||[]).push(m)});
+  tl.innerHTML=Object.entries(months).map(([mo,ms])=>
+    `<div class="month-h">${mo}</div>`+ms.map(m=>{
+      const it=byN(m.n);return `<div class="stamp" onclick="openDetail(${it.n})">
+        <div class="art">${art(it.art,m.v,true)}</div>
+        <div class="band" style="background:${it.c}"><div class="bandtext">${it.n}. ${it.t}</div></div>
+        <div class="note"><p>${m.shared?'<span class="shared-dot"></span>':''}${m.note||'—'}</p><time>${m.date}</time></div>
+      </div>`}).join('')).join('');
+  const wk=document.getElementById('weekrow');
+  const wkMs=myMoments.filter(m=>['Jul 22','Jul 10','Jul 8','Jul 2'].includes(m.date)).slice(0,3);
+  wk.innerHTML=wkMs.map(m=>`<div class="thumb">${art(byN(m.n).art,m.v)}</div>`).join('')+
+    `<p>${wkMs.length} moment${wkMs.length===1?'':'s'} kept this week. No streaks, no pressure — just noticing.</p>`;
+}
+
+/* ============================== capture ============================== */
+let cap={n:600,pick:null,shared:false};
+function openCapture(n){
+  cap={n,pick:null,shared:false};
+  const it=byN(n);
+  document.getElementById('cap-dot').style.background=it.c;
+  document.getElementById('cap-dot').textContent=it.n;
+  document.getElementById('cap-title').textContent=it.t;
+  document.getElementById('cap-note').value='';
+  document.getElementById('share-switch').classList.remove('on');
+  document.getElementById('share-sub').textContent='Off — this stays just for you';
+  setStep(1);
+  document.getElementById('pickgrid').innerHTML=
+    [4,5,6].map(v=>`<div class="pick" onclick="pickArt(${v},this)">${art(it.art,v,true)}<span class="camtag">sample ${v-3}</span></div>`).join('')+
+    `<div class="pick words" onclick="pickArt(0,this)">✎&nbsp; Just words</div>`;
+  document.getElementById('capture').classList.add('open');
+}
+function pickArt(v,el){
+  cap.pick=v;
+  document.querySelectorAll('.pick').forEach(p=>p.classList.remove('sel'));el.classList.add('sel');
+  const it=byN(cap.n);
+  document.getElementById('cap-preview').innerHTML=v?art(it.art,v,true):`<div style="height:100%;display:flex;align-items:center;justify-content:center;background:${it.c}"><div class="bandtext" style="font-size:19px;padding:0 18px">${it.n}. ${it.t}</div></div>`;
+  setTimeout(()=>setStep(2),240);
+}
+function toggleShare(){
+  cap.shared=!cap.shared;
+  document.getElementById('share-switch').classList.toggle('on',cap.shared);
+  document.getElementById('share-sub').textContent=cap.shared?'On — first name only, on №'+cap.n+"'s wall":'Off — this stays just for you';
+}
+document.addEventListener('DOMContentLoaded',()=>{
+  document.getElementById('cap-save').onclick=()=>{
+    const it=byN(cap.n), note=document.getElementById('cap-note').value.trim();
+    const v=cap.pick||1;
+    myMoments.unshift({n:cap.n,note:note||'(no note)',date:'Jul 22',shared:cap.shared,v});
+    it.mine=true;
+    document.getElementById('cap-result').innerHTML=
+      `<div class="art">${cap.pick?art(it.art,v,true):''}</div>
+       <div class="band" style="background:${it.c}"><div class="bandtext">${it.n}. ${it.t}</div></div>
+       ${note?`<div class="rnote">${note}</div>`:''}`;
+    document.getElementById('kept-line').innerHTML=`Kept. <b>№${it.n}</b> joins your collection.${cap.shared?' Also shared to the wall.':''}`;
+    setStep(3);
+    renderCollection(); renderCatalog();
+  };
+});
+function setStep(s){[1,2,3].forEach(i=>document.getElementById('step-'+i).classList.toggle('on',i===s))}
+function closeCapture(){document.getElementById('capture').classList.remove('open')}
+function finishCapture(){
+  closeCapture();
+  showScreen('scr-collection');
+  toast('№'+cap.n+' kept · '+(41+myMoments.length)+' of 300');
+}
+
+/* ============================== recap player ============================== */
+let recapTimer=null, recapIdx=0, playing=false, beats=[];
+function buildRecap(){
+  const pl=document.getElementById('player');
+  pl.querySelectorAll('.beat').forEach(b=>b.remove());
+  beats=[];
+  myMoments.slice(0,5).forEach(m=>{
+    const it=byN(m.n);
+    beats.push({html:`<div class="beat cardbeat" style="background:${it.c}"><div class="bandtext">${it.n}. ${it.t}</div></div>`,dur:1150});
+    beats.push({html:`<div class="beat"><div class="art">${art(it.art,m.v)}</div></div>`,dur:1500});
+  });
+  const segs=document.getElementById('segs');
+  segs.innerHTML=beats.map(()=>'<i><b></b></i>').join('');
+  beats.forEach(b=>pl.insertAdjacentHTML('beforeend',b.html));
+  recapIdx=0;playing=false;
+  document.getElementById('bigplay').classList.remove('hide');
+  paintBeat();
+}
+function paintBeat(){
+  const bs=document.querySelectorAll('#player .beat');
+  bs.forEach((b,i)=>b.classList.toggle('on',i===recapIdx));
+  document.querySelectorAll('#segs i b').forEach((s,i)=>{
+    s.style.transition='none';
+    s.style.width=i<recapIdx?'100%':'0%';
+  });
+}
+function stepBeat(){
+  if(!playing)return;
+  const seg=document.querySelectorAll('#segs i b')[recapIdx];
+  paintBeat();
+  if(seg){requestAnimationFrame(()=>{seg.style.transition=`width ${beats[recapIdx].dur}ms linear`;seg.style.width='100%'})}
+  recapTimer=setTimeout(()=>{
+    recapIdx++;
+    if(recapIdx>=beats.length){recapIdx=0;document.querySelectorAll('#segs i b').forEach(s=>{s.style.transition='none';s.style.width='0%'})}
+    stepBeat();
+  },beats[recapIdx].dur);
+}
+function togglePlay(){
+  playing=!playing;
+  document.getElementById('bigplay').classList.toggle('hide',playing);
+  if(playing){stepBeat()}else{clearTimeout(recapTimer)}
+}
+function stopRecap(){playing=false;clearTimeout(recapTimer);const bp=document.getElementById('bigplay');if(bp)bp.classList.remove('hide')}
+
+/* ============================== savor+ ============================== */
+function openPlus(){document.getElementById('plus').classList.add('open')}
+function closePlus(){document.getElementById('plus').classList.remove('open')}
+function fakeBuy(){closePlus();toast('Mockup — nothing charged. But thanks for believing ✦')}
+
+/* ============================== init ============================== */
+document.addEventListener('DOMContentLoaded',()=>{
+  document.getElementById('invite-art').innerHTML=art('rain',2,true);
+  document.getElementById('friend-art-1').innerHTML=art('coffee',8,true);
+  document.getElementById('friend-art-2').innerHTML=art('stars',9,true);
+  renderChips();renderCatalog();renderCollection();
+});
+</script>
+</body>
+</html>
