@@ -6,6 +6,14 @@ Format per entry: date · version · what happened · **reel-ability** rating (�
 
 ---
 
+## 2026-07-23 (overnight) · v0.6 — event night (`versions/kept_v0.6_event_night.html`)
+
+- **Event-night mode**, demoable on command: tap "▶ demo: make tonight the full moon" on Today. The moon nudge goes live (pulsing dot), the invitation swaps to №600 with a **keeper counter that ticks upward in real time** (+1–3 every ~1.7s) — the "3,241 people are looking at the same moon right now" feeling, on screen. 🎬🎬 (film the counter climbing; don't narrate over it, let it tick)
+- **Dated stamps**: keeping №600 during the event stamps the capture — "🌕 Full Moon · Jul 23 2026 · you are keeper №3,242" — in the result card AND permanently on the timeline card. Your keeper number is the moment's serial number. 🎬
+- **The keeper certificate is a real PNG**: cream paper, double-rule border, the artwork in a print frame, the entry in both languages, a color bar in the entry's own color, "Keeper №3,242 · of 3,251 who looked up tonight", the kept. wordmark. Downloads on tap from the capture result. This is personalized-gift #1 from the global-board spec, working. 🎬🎬 (save it, open it full-screen, say nothing for 2 seconds)
+- **The minting vote sheet**: three community-suggested entries with live vote bars — tap to vote, one vote per keeper (second tap politely refuses), "winner mints as №601 when the board completes." The community-grows-the-catalog loop, tangible. 🎬
+- Testing note (honest): the first two test-harness runs failed on *stub* gaps (my fake DOM lacked `.remove()`, my section-splicer cut a comment in half) — the app code itself passed every assertion first try. Logged because "the test harness is also code and also has bugs" is a relatable beat.
+
 ## 2026-07-23 (overnight) · v0.5 — she walks, the radio plays (`versions/kept_v0.5_minimi_room.html`)
 
 - **The minimi walks now** — tap the floor and she strolls there with swinging legs, the camera panning to follow. The one-line secret worth teaching on camera: `transform-box: fill-box` — without it, SVG legs rotate around the *canvas* origin and she becomes a windmill. That windmill state is 3 seconds of great footage: remove the property, reload, horror, restore. 🎬🎬

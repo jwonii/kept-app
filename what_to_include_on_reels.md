@@ -56,6 +56,16 @@
 - [ ] **Metronome-crickets bug (BUG #4)**: play the setInterval version (BUILDLOG has it) — perfectly rhythmic chirps, uncanny — then the fixed version. "랜덤을 한 번만 뽑으면 랜덤이 아니다"
 - [ ] Close: "빗소리는 파일이 아니라 수학" — show the 6 lines of WebAudio
 
+## v0.6 — event night (`versions/kept_v0.6_event_night.html`)
+**Reel:** "오늘 밤, 3,241명이 같은 달을 봤다"
+- [ ] Today → tap the demo toggle → the app *changes state*: live dot, event card, counter ticking
+- [ ] Hold on the keeper counter for 4–5 seconds of silence — the number climbing IS the pitch
+- [ ] Keep №600 → the stamp: "you are keeper №3,242" (read it out loud once)
+- [ ] **Save keeper certificate → open the PNG full screen.** Two seconds of silence again
+- [ ] Timeline: show the gold event stamp is permanent on the card
+- [ ] Boards → 미리보기 minting vote → vote → try voting twice (the polite refusal is charming)
+- [ ] Closing line: "동시성은 외로움의 반대말" / "everyone's moon, your serial number"
+
 ## v0.3 — recap + real story cards (`versions/kept_v0.3_recap.html`)
 **Reel:** "목업이 진짜 PNG를 뱉는다"
 - [ ] Room → "Your July, kept" → recap plays (card ↔ photo beats, progress segments)

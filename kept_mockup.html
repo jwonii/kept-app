@@ -202,6 +202,17 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:99;op
 @keyframes stepL{0%,100%{transform:rotate(9deg)}50%{transform:rotate(-9deg)}}
 @keyframes stepR{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(9deg)}}
 .outfit{cursor:pointer;user-select:none}
+/* v0.6: event night */
+.live-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--gold);margin-right:6px;animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(217,161,59,.5)}50%{opacity:.6;box-shadow:0 0 0 6px rgba(217,161,59,0)}}
+.evstamp{font-size:10.5px;font-weight:800;color:var(--gold);letter-spacing:.04em;margin-top:5px}
+.mintrow{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:13px 14px;margin-bottom:10px;cursor:pointer}
+.mintrow b{font-size:14px;display:block}
+.mintrow i{font-style:normal;font-size:12px;color:var(--ink-soft);display:block;margin-top:1px}
+.mintrow .mbar{height:5px;border-radius:5px;background:var(--paper);border:1px solid var(--line);margin-top:9px;overflow:hidden}
+.mintrow .mbar b{display:block;height:100%;background:var(--gold);border-radius:5px;transition:width .5s}
+.mintrow .mv{font-size:10.5px;color:var(--ink-faint);font-weight:700;margin-top:4px}
+.mintrow.voted{border-color:var(--gold)}
 .roomcap{padding:11px 16px;display:flex;justify-content:space-between;font-size:11.5px;color:var(--ink-faint)}
 /* volume-open overlay */
 .volopen{position:absolute;inset:0;z-index:60;background:color-mix(in oklab,var(--paper) 55%,transparent);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px}
@@ -335,10 +346,11 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:99;op
         <div class="ico">🌧</div>
         <div><b>№386 is possible this evening — 비 예보</b><span>Rain until 7pm, clearing after. The smell comes right after.</span></div>
       </div>
-      <div class="nudge" onclick="openDetail(600)">
+      <div class="nudge" id="nudge-moon" onclick="openDetail(600)">
         <div class="ico">🌕</div>
         <div><b>Next full moon · Aug 8 · 보름달</b><span>An event night — last time 3,241 people kept it together.</span></div>
       </div>
+      <p class="wallnote" style="margin:8px 0 0;cursor:pointer" onclick="toggleEventNight()" id="evdemo">▶ demo: make tonight the full moon</p>
 
       <div class="sec"><b>Today's invitation</b><span>changes daily</span></div>
       <div class="invite" id="invite" onclick="openDetail(386)"></div>
@@ -416,6 +428,8 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:99;op
           <div class="r">№240 <div class="bar"><i style="width:31%"></i></div> 3,102 / 10,000</div>
           <div class="r">№212 <div class="bar"><i style="width:4%"></i></div> waiting for winter…</div>
         </div>
+        <button class="btn ghost" style="margin-top:12px" onclick="document.getElementById('mintov').classList.add('show')">미리보기 · the minting vote</button>
+        <p class="wallnote" style="cursor:pointer" onclick="toast('Communal film renders from consenting wall keeps — mockup teaser')">🎞 “The night we all looked up” — 12,481 moons · watch</p>
       </div>
     </div>
   </section>
@@ -462,6 +476,17 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:99;op
       <button class="btn ghost" onclick="openRecap()">▶ Your July, kept — watch the recap</button>
     </div>
   </section>
+
+  <!-- ================= MINT VOTE (v0.6) ================= -->
+  <div class="ov" id="mintov" onclick="if(event.target===this)this.classList.remove('show')">
+    <div class="sheet">
+      <div class="grab"></div>
+      <div class="h-big" style="font-size:22px">Minting №601 <span class="kr">새 번호 투표</span></div>
+      <p class="subnote" style="font-size:12.5px;color:var(--ink-soft);margin:4px 0 14px">When the Autumn board completes, the winner enters the catalog forever — credited to everyone who filled a cell.</p>
+      <div id="mintlist"></div>
+      <p class="wallnote">Suggestions come from the community · editorial keeps the tone bar</p>
+    </div>
+  </div>
 
   <!-- ================= RECAP (v0.3) ================= -->
   <div class="ov" id="recapov" onclick="if(event.target===this)closeRecap()">
@@ -510,6 +535,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:99;op
       <div class="step" id="st3">
         <div class="stamped" id="result"></div>
         <p class="keptline" id="keptline"></p>
+        <button class="btn ink" id="certbtn" style="display:none;margin-bottom:9px" onclick="saveCertificate()">Save keeper certificate · PNG</button>
         <button class="btn ghost" onclick="finishCap()">Done</button>
       </div>
     </div>
@@ -657,16 +683,37 @@ function showScreen(id){
   document.getElementById(id).scrollTop=0;
 }
 function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2600)}
-/* ============================ today ============================ */
+/* ============================ today (event-night aware since v0.6) ============================ */
+let eventNight=false,keeperCount=3241,keeperTimer=null;
 function renderToday(){
-  const it=byN(386);
-  document.getElementById('invite').innerHTML=
-    `<div class="band" style="background:${it.c}"><div class="no">№${it.n} · SENSES · 감각</div><div class="bandtext">${it.n}. ${it.en}</div><div class="bandkr">${it.kr}</div></div>
-     <div class="meta"><span>${RAR[it.rar]} · kept by ${it.keep} people</span><b>Keep it →</b></div>`;
+  const it=eventNight?byN(600):byN(386);
+  document.getElementById('invite').innerHTML= eventNight
+    ? `<div class="band" style="background:${it.c}"><div class="no"><span class="live-dot"></span>EVENT NIGHT · 오늘 밤</div><div class="bandtext">${it.n}. ${it.en}</div><div class="bandkr">${it.kr}</div></div>
+       <div class="meta"><span>🌕 <b id="keepercount">${keeperCount.toLocaleString()}</b> keeping it right now</span><b>Keep it →</b></div>`
+    : `<div class="band" style="background:${it.c}"><div class="no">№${it.n} · SENSES · 감각</div><div class="bandtext">${it.n}. ${it.en}</div><div class="bandkr">${it.kr}</div></div>
+       <div class="meta"><span>${RAR[it.rar]} · kept by ${it.keep} people</span><b>Keep it →</b></div>`;
+  document.getElementById('invite').onclick=()=>openDetail(eventNight?600:386);
+  document.getElementById('nudge-moon').innerHTML= eventNight
+    ? `<div class="ico">🌕</div><div><b><span class="live-dot"></span>Tonight — the full moon is up</b><span>Clear skies until 2am. The wall is filling live.</span></div>`
+    : `<div class="ico">🌕</div><div><b>Next full moon · Aug 8 · 보름달</b><span>An event night — last time 3,241 people kept it together.</span></div>`;
   const wk=keeps.filter(k=>k.date.startsWith('Jul')).slice(0,3);
   document.getElementById('week').innerHTML=
     wk.map(k=>`<div class="print"><div class="ph" style="height:62px">${art(byN(k.n).art,k.v)}</div></div>`).join('')+
     `<p>${wk.length} kept this week — №${wk.map(k=>k.n).join(', №')}.</p>`;
+}
+function toggleEventNight(){
+  eventNight=!eventNight;
+  document.getElementById('evdemo').textContent=eventNight?'■ demo: end the event night':'▶ demo: make tonight the full moon';
+  clearInterval(keeperTimer);
+  if(eventNight){
+    keeperTimer=setInterval(()=>{
+      keeperCount+=1+Math.floor(Math.random()*3);
+      const el=document.getElementById('keepercount');
+      if(el)el.textContent=keeperCount.toLocaleString();
+    },1700);
+    toast('🌕 Event night live — keeper count is ticking');
+  }
+  renderToday();
 }
 /* ============================ catalog ============================ */
 function renderChips(){
@@ -917,7 +964,7 @@ function renderTimeline(){
     return `<div class="tl-card" onclick="openDetail(${it.n})">
       <div class="ph">${art(it.art,k.v)}</div>
       <div class="band" style="background:${it.c}"><div class="bandtext">${it.n}. ${it.en}</div></div>
-      <div class="note"><p><span class="lay">${({me:'나만',circle:'서클',pool:'모두'})[k.aud]}</span>${k.note}</p><time>${k.date}</time></div>
+      <div class="note"><p><span class="lay">${({me:'나만',circle:'서클',pool:'모두'})[k.aud]}</span>${k.note}${k.event?`<span class="evstamp" style="display:block">🌕 ${k.event.label} · keeper №${k.event.no.toLocaleString()}</span>`:''}</p><time>${k.date}</time></div>
     </div>`}).join('');
 }
 /* ============================ capture ============================ */
@@ -940,7 +987,9 @@ function setPreset(f,el){cap.preset=f;document.querySelectorAll('.preset').forEa
   const svg=document.querySelector('#prev svg');if(svg)svg.style.filter=f==='none'?'':f}
 function saveCap(){
   const it=byN(cap.n),note=document.getElementById('note').value.trim();
-  keeps.unshift({n:cap.n,note:note||'(no note)',date:'Jul 23',aud:cap.aud,v:cap.pick||1});
+  const keep={n:cap.n,note:note||'(no note)',date:'Jul 23',aud:cap.aud,v:cap.pick||1};
+  if(eventNight&&cap.n===600){keeperCount++;keep.event={label:'Full Moon · Jul 23 2026',no:keeperCount}}
+  keeps.unshift(keep);
   it.mine=true;
   const boardMsgs=fillBoardsOnKeep(cap.n,cap.pick||1);
   document.getElementById('result').innerHTML=
@@ -948,7 +997,10 @@ function saveCap(){
      <div class="band" style="background:${it.c}"><div class="bandtext">${it.n}. ${it.en}</div><div class="bandkr" style="font-size:13px;margin-top:5px">${it.kr}</div></div>`;
   const svg=document.querySelector('#result .ph svg');if(svg&&cap.preset!=='none')svg.style.filter=cap.preset;
   document.getElementById('keptline').innerHTML=`Kept. <b>№${it.n}</b> joins your index.`+({me:'',circle:' Shared with your circle.',pool:' On the wall, first name only.'})[cap.aud]
+    +(keep.event?`<br><span style="color:var(--gold);font-weight:800">🌕 ${keep.event.label} · you are keeper №${keep.event.no.toLocaleString()}</span>`:'')
     +(boardMsgs.length?`<br><span style="color:var(--gold);font-weight:700">▦ ${boardMsgs.join(' · ')}</span>`:'');
+  document.getElementById('certbtn').style.display=keep.event?'flex':'none';
+  window._lastKeep=keep;
   setStep(3);renderCat();renderTimeline();renderToday();
   document.getElementById('firstrun')?.remove();
 }
@@ -1035,8 +1087,66 @@ async function saveStoryCard(){
   const a=document.createElement('a');a.href=data;a.download=`kept_no${it.n}_story.png`;a.click();
   toast('Story card saved · kept_no'+it.n+'_story.png');
 }
+/* keeper certificate (v0.6): the personalized event-night gift, as a real PNG */
+async function saveCertificate(){
+  const k=window._lastKeep;if(!k||!k.event)return;
+  const it=byN(k.n);
+  const cv=document.createElement('canvas');cv.width=1080;cv.height=1520;
+  const ctx=cv.getContext('2d');
+  ctx.fillStyle='#F5EFE0';ctx.fillRect(0,0,1080,1520);
+  ctx.strokeStyle='rgba(28,25,20,.85)';ctx.lineWidth=6;ctx.strokeRect(48,48,984,1424);
+  ctx.lineWidth=2;ctx.strokeRect(66,66,948,1388);
+  ctx.fillStyle='rgba(28,25,20,.55)';ctx.font='700 34px -apple-system, Helvetica, sans-serif';
+  ctx.textAlign='center';
+  ctx.fillText('K E E P E R   C E R T I F I C A T E',540,160);
+  const svg=art(it.art,k.v,false);
+  const img=new Image();
+  const url=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));
+  await new Promise((res,rej)=>{img.onload=res;img.onerror=rej;img.src=url});
+  ctx.drawImage(img,290,220,500,560);URL.revokeObjectURL(url);
+  ctx.strokeStyle='#fff';ctx.lineWidth=12;ctx.strokeRect(290,220,500,560);
+  ctx.strokeStyle='rgba(28,25,20,.3)';ctx.lineWidth=1.5;ctx.strokeRect(284,214,512,572);
+  ctx.fillStyle='rgba(28,25,20,.92)';ctx.font='800 64px -apple-system, Helvetica, Pretendard, sans-serif';
+  ctx.fillText(`${it.n}. ${it.en}`,540,900,940);
+  ctx.font='600 40px Pretendard, -apple-system, sans-serif';ctx.fillStyle='rgba(28,25,20,.65)';
+  ctx.fillText(it.kr,540,962,940);
+  ctx.fillStyle=it.c;ctx.fillRect(390,1010,300,7);
+  ctx.fillStyle='rgba(28,25,20,.88)';ctx.font='700 46px -apple-system, sans-serif';
+  ctx.fillText(k.event.label,540,1110);
+  ctx.font='800 52px -apple-system, sans-serif';
+  ctx.fillText(`Keeper №${k.event.no.toLocaleString()}`,540,1185);
+  ctx.font='500 32px -apple-system, sans-serif';ctx.fillStyle='rgba(28,25,20,.5)';
+  ctx.fillText(`of ${keeperCount.toLocaleString()} who looked up tonight`,540,1240);
+  ctx.font='800 40px -apple-system, sans-serif';ctx.fillStyle='rgba(28,25,20,.6)';
+  ctx.fillText('kept.',540,1400);
+  ctx.textAlign='left';
+  const data=cv.toDataURL('image/png');
+  const a=document.createElement('a');a.href=data;a.download=`kept_certificate_no${it.n}.png`;a.click();
+  toast('Certificate saved · you are keeper №'+k.event.no.toLocaleString());
+}
+/* minting vote (v0.6) */
+const MINTS=[
+  {en:'The first bite of a birthday cake.',kr:'생일 케이크의 첫 입.',v:412},
+  {en:'Airport goodbyes that end in “see you soon.”',kr:'공항에서의 “곧 봐”.',v:389},
+  {en:'The library five minutes before closing.',kr:'문 닫기 5분 전의 도서관.',v:301},
+];
+let mintVoted=false;
+function renderMints(){
+  const total=MINTS.reduce((s,m)=>s+m.v,0);
+  document.getElementById('mintlist').innerHTML=MINTS.map((m,i)=>`
+    <div class="mintrow ${m.mine?'voted':''}" onclick="voteMint(${i})">
+      <b>${m.en}</b><i>${m.kr}</i>
+      <div class="mbar"><b style="width:${Math.round(m.v/total*100)}%"></b></div>
+      <div class="mv">${m.v.toLocaleString()} votes${m.mine?' · ✓ yours':''}</div>
+    </div>`).join('');
+}
+function voteMint(i){
+  if(mintVoted){toast('One vote per keeper — yours is in');return}
+  MINTS[i].v++;MINTS[i].mine=true;mintVoted=true;renderMints();
+  toast('Vote recorded — the winner mints as №601 when the board completes');
+}
 /* ============================ init ============================ */
-document.addEventListener('DOMContentLoaded',()=>{renderToday();renderChips();renderCat();renderBoards();renderRoom()});
+document.addEventListener('DOMContentLoaded',()=>{renderToday();renderChips();renderCat();renderBoards();renderRoom();renderMints()});
 </script>
 </body>
 </html>
