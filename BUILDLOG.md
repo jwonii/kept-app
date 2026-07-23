@@ -6,6 +6,15 @@ Format per entry: date · version · what happened · **reel-ability** rating (�
 
 ---
 
+## 2026-07-23 (overnight) · v0.5 — she walks, the radio plays (`versions/kept_v0.5_minimi_room.html`)
+
+- **The minimi walks now** — tap the floor and she strolls there with swinging legs, the camera panning to follow. The one-line secret worth teaching on camera: `transform-box: fill-box` — without it, SVG legs rotate around the *canvas* origin and she becomes a windmill. That windmill state is 3 seconds of great footage: remove the property, reload, horror, restore. 🎬🎬
+- **She walks to the shelf.** Tapping a volume no longer just opens it — she walks over first, *then* the volume comes down. One `walkTo(x, callback)` and the room feels inhabited instead of furnished. 🎬 (film the before: overlay pops instantly / after: she walks, then it opens)
+- **Outfits**: tap the outfit chip — 여름 셔츠 → 가을 코트 🍂 (earned — Autumn board) → 달 파카 🌕 (event keepers only). The earned/event labels ARE the cosmetic economy, visible. 🎬
+- **The radio actually plays.** No audio files — synthesized live with WebAudio: rain = white noise through a 900Hz lowpass; waves = 420Hz lowpass with a 0.11Hz swell LFO; night air = faint bandpass hiss + cricket chirps. 🎬🎬 ("라디오에서 나오는 빗소리, 사실 파일이 아니라 수학입니다" — filtered noise IS rain)
+- **BUG #4 — metronome crickets.** First night-air version used `setInterval` with one fixed random delay: every cricket chirped in perfect rhythm, deeply uncanny. Fix: recursive `setTimeout` drawing a fresh 450–1350ms gap per chirp. Tiny fix, perfect on-camera beat about why "random once" isn't random. 🎬
+- Trophy pipeline from v0.4 confirmed: complete a board → deal next → the ledge grows (up to 2 shown + "+N" counter).
+
 ## 2026-07-23 (overnight) · v0.4 — the boards come alive (`versions/kept_v0.4_boards_live.html`)
 
 - Boards are now a real state machine, not a picture of one. Tap an empty cell → capture flow opens pre-aimed at that number → keeping it **fills the cell with your photo**. Complete all 9 → the stamp appears and the board *waits* → **Deal the next board** archives it as a room trophy and deals 9 fresh feasibility-checked cells. The whole loop from the spec, playable. 🎬🎬 (film: fill the last 3 cells of 우리들의 7월 live — №386, №233, №77 — completion stamp lands, deal next, then cut to the room where the trophy just appeared on the ledge)

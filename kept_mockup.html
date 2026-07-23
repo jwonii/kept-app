@@ -195,6 +195,13 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:99;op
 .minimi svg{width:100%;display:block;animation:breathe 3.2s ease-in-out infinite;transform-origin:50% 100%}
 @keyframes breathe{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.025)}}
 .minimi.flip svg{scale:-1 1}
+/* v0.5: leg swing while walking. transform-box:fill-box is the secret — without it SVG rects rotate around the canvas origin */
+.mm-leg{transform-box:fill-box;transform-origin:50% 8%}
+.minimi.walking .mm-l{animation:stepL .3s linear infinite}
+.minimi.walking .mm-r{animation:stepR .3s linear infinite}
+@keyframes stepL{0%,100%{transform:rotate(9deg)}50%{transform:rotate(-9deg)}}
+@keyframes stepR{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(9deg)}}
+.outfit{cursor:pointer;user-select:none}
 .roomcap{padding:11px 16px;display:flex;justify-content:space-between;font-size:11.5px;color:var(--ink-faint)}
 /* volume-open overlay */
 .volopen{position:absolute;inset:0;z-index:60;background:color-mix(in oklab,var(--paper) 55%,transparent);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px}
@@ -437,15 +444,15 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:99;op
               <svg viewBox="0 0 44 74">
                 <circle cx="22" cy="14" r="11" fill="#E8C9A8"/>
                 <path d="M11 13a11 11 0 0 1 22 0c0-2-3-9-11-9s-11 7-11 9Z" fill="#2A2118"/>
-                <rect x="12" y="25" width="20" height="26" rx="7" fill="#C5533F"/>
-                <rect x="15" y="51" width="5.5" height="17" rx="2.5" fill="#3C4763"/>
-                <rect x="23.5" y="51" width="5.5" height="17" rx="2.5" fill="#3C4763"/>
+                <rect id="mm-body" x="12" y="25" width="20" height="26" rx="7" fill="#C5533F"/>
+                <rect class="mm-leg mm-l" x="15" y="51" width="5.5" height="17" rx="2.5" fill="#3C4763"/>
+                <rect class="mm-leg mm-r" x="23.5" y="51" width="5.5" height="17" rx="2.5" fill="#3C4763"/>
                 <rect x="13" y="68" width="8" height="4" rx="2" fill="#2A2118"/><rect x="22.5" y="68" width="8" height="4" rx="2" fill="#2A2118"/>
               </svg>
             </div>
           </div>
         </div>
-        <div class="roomcap"><span>tap floor → walk · tap spine → pull a volume</span><span>skins: 2 owned</span></div>
+        <div class="roomcap"><span>tap floor → walk · tap spine → pull a volume</span><span class="outfit" id="outfitchip" onclick="cycleOutfit()">outfit: 여름 셔츠 ↻</span></div>
       </div>
 
       <div class="sec"><b>All moments</b><span id="count">51 kept</span></div>
@@ -803,6 +810,10 @@ function renderRoom(){
   renderTimeline();
 }
 function openVol(i){
+  /* v0.5: she walks to the shelf first, then the volume comes down */
+  walkTo(44+i*36,()=>reallyOpenVol(i));
+}
+function reallyOpenVol(i){
   const v=VOLUMES[i];
   document.getElementById('voltitle').textContent=v.t;
   document.getElementById('volsub').textContent=`${v.n} moments · curated by you`;
@@ -813,15 +824,90 @@ function openVol(i){
       <div class="ph">${art(it.art,k.v)}</div><div class="bandmini" style="background:${it.c}">${it.n}. ${it.en}</div></div>`}).join('');
   document.getElementById('volopen').classList.add('show');
 }
-let bgmIx=0;const BGMS=['빗소리','파도','밤공기','lo-fi'];
-function cycleBGM(){bgmIx=(bgmIx+1)%BGMS.length;document.getElementById('bgm').textContent=BGMS[bgmIx];toast('📻 '+BGMS[bgmIx]+' — ambient loops, AI-made, licensed')}
+/* ============================ v0.5: the minimi walks, the radio plays ============================ */
+let walkTimer=null;
+function walkTo(x,then){
+  const m=document.getElementById('minimi');
+  const cur=parseFloat(m.style.left||300);
+  if(Math.abs(x-cur)<6){if(then)then();return}
+  m.classList.toggle('flip',x<cur);
+  m.classList.add('walking');
+  m.style.left=x+'px';
+  document.getElementById('room').scrollTo({left:Math.max(0,x-150),behavior:'smooth'});
+  clearTimeout(walkTimer);
+  walkTimer=setTimeout(()=>{m.classList.remove('walking');if(then)then()},1120);
+}
+const OUTFITS=[
+  {name:'여름 셔츠',body:'#C5533F',legs:'#3C4763',note:'default'},
+  {name:'가을 코트 🍂',body:'#B0651F',legs:'#4A3A2A',note:'earned — Autumn board'},
+  {name:'달 파카 🌕',body:'#585A8E',legs:'#2E3050',note:'event — moon keepers only'},
+];
+let outfitIx=0;
+function cycleOutfit(){
+  outfitIx=(outfitIx+1)%OUTFITS.length;
+  const o=OUTFITS[outfitIx];
+  document.getElementById('mm-body').setAttribute('fill',o.body);
+  document.querySelectorAll('.mm-leg').forEach(l=>l.setAttribute('fill',o.legs));
+  document.getElementById('outfitchip').textContent='outfit: '+o.name+' ↻';
+  toast('👕 '+o.name+' · '+o.note);
+}
+/* ambient radio: no audio files — synthesized. TEACH: filtered noise IS rain. */
+let AC=null,bgmStop=null,bgmIx=0;
+const BGMS=[['off','📻 off'],['rain','빗소리'],['waves','파도'],['night','밤공기']];
+function ambient(kind){
+  if(bgmStop){bgmStop();bgmStop=null}
+  if(kind==='off')return;
+  AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+  const ctx=AC;
+  const master=ctx.createGain();master.connect(ctx.destination);
+  const buf=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate);
+  const d=buf.getChannelData(0);
+  for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  const src=ctx.createBufferSource();src.buffer=buf;src.loop=true;
+  const filt=ctx.createBiquadFilter();
+  src.connect(filt);filt.connect(master);
+  let extraStop=null;
+  if(kind==='rain'){filt.type='lowpass';filt.frequency.value=900;master.gain.value=.06}
+  else if(kind==='waves'){
+    filt.type='lowpass';filt.frequency.value=420;master.gain.value=.055;
+    const lfo=ctx.createOscillator(),lg=ctx.createGain();
+    lfo.frequency.value=.11;lg.gain.value=.04;
+    lfo.connect(lg);lg.connect(master.gain);lfo.start();
+    extraStop=()=>{try{lfo.stop()}catch(e){}};
+  }
+  else if(kind==='night'){
+    filt.type='bandpass';filt.frequency.value=5200;filt.Q.value=1.4;master.gain.value=.012;
+    let chirpT=null,stopped=false;
+    const chirp=()=>{
+      if(stopped)return;
+      const o=ctx.createOscillator(),g=ctx.createGain();
+      o.frequency.value=4300+Math.random()*700;
+      o.connect(g);g.connect(ctx.destination);
+      const now=ctx.currentTime;
+      g.gain.setValueAtTime(0,now);
+      g.gain.linearRampToValueAtTime(.018,now+.02);
+      g.gain.linearRampToValueAtTime(0,now+.1);
+      o.start(now);o.stop(now+.12);
+      chirpT=setTimeout(chirp,450+Math.random()*900); /* fresh gap every chirp — crickets aren't metronomes */
+    };
+    chirp();
+    extraStop=()=>{stopped=true;clearTimeout(chirpT)};
+  }
+  src.start();
+  bgmStop=()=>{try{src.stop()}catch(e){}if(extraStop)extraStop();master.disconnect()};
+}
+function cycleBGM(){
+  bgmIx=(bgmIx+1)%BGMS.length;
+  const [kind,label]=BGMS[bgmIx];
+  document.getElementById('bgm').textContent=label;
+  ambient(kind);
+  toast(kind==='off'?'📻 radio off':'📻 '+label+' — synthesized live, no audio files');
+}
 document.addEventListener('DOMContentLoaded',()=>{
   document.getElementById('room').addEventListener('click',e=>{
     const inner=document.getElementById('roominner').getBoundingClientRect();
-    const m=document.getElementById('minimi');
     const x=Math.min(Math.max(e.clientX-inner.left-22,10),500);
-    m.classList.toggle('flip',x<parseFloat(m.style.left||300));
-    m.style.left=x+'px';   /* TEACH: the walk — one transition, no physics */
+    walkTo(x);   /* TEACH: the walk — one transition + leg swing, no physics engine */
   });
 });
 function renderTimeline(){

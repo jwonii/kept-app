@@ -46,6 +46,16 @@
 - [ ] Keep №590 (rare) → wild slot fills ★
 - [ ] **The test-failure story from BUILDLOG (BUG #3)** — best debugging beat so far: the failing assertion on screen, then the realization the app was right
 
+## v0.5 — she walks, the radio plays (`versions/kept_v0.5_minimi_room.html`)
+**Reel:** "방에 사람이 살기 시작했다"
+- [ ] Tap the far side of the floor → she walks, legs swinging, camera pans
+- [ ] **The windmill bug beat**: delete `transform-box:fill-box` in devtools → legs helicopter → restore. Say "SVG의 회전축은 기본이 캔버스 원점" — best 3-second horror/relief cut of the series
+- [ ] Tap a volume spine → she walks to the shelf FIRST, then it opens (film v0.4's instant-pop as the "before")
+- [ ] Outfit chip ×3: summer shirt → autumn coat (earned) → moon parka (event) — read the labels out loud, that's the monetization story in one screen
+- [ ] Radio ×4 with sound ON: off → 빗소리 → 파도 → 밤공기. Hold on 밤공기 for the crickets
+- [ ] **Metronome-crickets bug (BUG #4)**: play the setInterval version (BUILDLOG has it) — perfectly rhythmic chirps, uncanny — then the fixed version. "랜덤을 한 번만 뽑으면 랜덤이 아니다"
+- [ ] Close: "빗소리는 파일이 아니라 수학" — show the 6 lines of WebAudio
+
 ## v0.3 — recap + real story cards (`versions/kept_v0.3_recap.html`)
 **Reel:** "목업이 진짜 PNG를 뱉는다"
 - [ ] Room → "Your July, kept" → recap plays (card ↔ photo beats, progress segments)
