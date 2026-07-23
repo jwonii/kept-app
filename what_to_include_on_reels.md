@@ -66,6 +66,14 @@
 - [ ] Boards → 미리보기 minting vote → vote → try voting twice (the polite refusal is charming)
 - [ ] Closing line: "동시성은 외로움의 반대말" / "everyone's moon, your serial number"
 
+## v0.12 — she hops, books pull out (`versions/kept_v0.12_bookpull_hop.html`)
+**Reel:** "책을 진짜로 꺼낸다"
+- [ ] Before/after: v0.11's warp-walk vs v0.12's hop (same far-corner route, split screen)
+- [ ] Zoom in on a hop: the arc, the mid-air leg pose, the landing
+- [ ] **The library ritual in one take**: click the 3rd book → she walks over → the book slides out and tips → the volume fan opens on Moon diary → close → the book slides back in. Silence throughout, then: "이게 앱이에요"
+- [ ] Ladder climb — now smooth, height interpolates rung by rung
+- [ ] TEACH beat: gait = three numbers (hop .22 / step 170ms / climb 260ms); crank hop to .6 for the kangaroo take (comedy beat)
+
 ## v0.11 — a big cozy world (`versions/kept_v0.11_big_world.html`)
 **Reel:** "방이 세상이 됐다" (pairs with the v0.10 reel or replaces it)
 - [ ] Zoom out to 50% — the whole 21×21 world in one frame, three zones visible

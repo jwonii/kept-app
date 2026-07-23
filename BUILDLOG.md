@@ -6,6 +6,14 @@ Format per entry: date · version · what happened · **reel-ability** rating (�
 
 ---
 
+## 2026-07-23 · v0.12 — she hops, books pull out (`versions/kept_v0.12_bookpull_hop.html`)
+
+- **The warp is gone.** Movement was discrete re-renders — she teleported tile to tile (Jaywon: "looks like it's warping"). Now every step is a rAF tween: fractional position between cells + a **parabolic hop arc** (`sin(t·π)·0.22`), legs in mid-air pose during the hop, clean landing on the exact tile. Climbs interpolate height smoothly up the ladder instead of jumping 0→2. The camera follows her fractional position, so the drift is continuous too. TEACH: the whole gait is three numbers — hop height .22, step 170ms, climb 260ms. 🎬🎬 (film the same far-corner walk as v0.11's reel — before/after of warp vs hop)
+- **Books are individuals now.** Each bookcase shelves 4 volumes as separate voxel books, **spines out** (with a lighter spine-stripe detail), each its own click target. Click a book → she walks to the shelf → **the book physically slides out of the case** (420ms, slight downward tip) → *then* the volume slideshow opens, already on that book. Close the overlay → **the book slides back in**. The full library ritual. 🎬🎬🎬 (one take, zoomed in: click the third book, watch her walk, watch it pull, the fan opens — say nothing until the book slides back)
+- Interaction subtlety: clicking the *case* still works (defaults to book 0), and in 배치 mode clicking any book correctly picks up the whole bookcase (delegation checks edit-mode first, then books, then acts).
+- `shade()` gained highlight clamping (f>1 now saturates at 255 instead of overflowing into broken rgb values) — needed for the spine stripes.
+- Headless-verified with a fake-rAF harness pumping deterministic frames: 8 clickable spines, airborne mid-step (hop>0.05 at t≈0.5), exact landings, the walk→pull→open chain resolving to the right volume, slide-back on close. Visual pass still owed.
+
 ## 2026-07-23 · v0.11 — a big cozy world (`versions/kept_v0.11_big_world.html`)
 
 - **21×21.** The room grew from 49 tiles to 441 — big enough to *live* in, per Jaywon's "people love a big cozy personal space." Three seeded zones: the living center (rug, table, radio, lamp), a reading corner by the far wall (two bookcases, trophy stand, cushion), and the loft corner (platform + ladder + moon lamp). The window and the wall-frame moved to hang above their zones.

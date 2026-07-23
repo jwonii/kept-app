@@ -592,7 +592,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:99;op
   </div>
 
   <!-- ================= VOLUME OPEN ================= -->
-  <div class="volopen" id="volopen" onclick="this.classList.remove('show')">
+  <div class="volopen" id="volopen" onclick="closeVol()">
     <div class="title" id="voltitle"></div>
     <div class="sub" id="volsub"></div>
     <div class="volchips" id="volchips"></div>
@@ -1030,7 +1030,7 @@ const ISO={tw:52,th:26,zh:20};
 /* v0.11: 21×21 — a big cozy world. The camera follows her; zoom is yours. */
 const GW=21,GD=21,ORG={x:600,y:140};
 const P=(gx,gz,h=0)=>({x:ORG.x+(gx-gz)*ISO.tw/2,y:ORG.y+(gx+gz)*ISO.th/2-h*ISO.zh});
-function shade(hex,f){const n=parseInt(hex.slice(1),16);const m=c=>Math.round(((n>>c)&255)*f);return `rgb(${m(16)},${m(8)},${m(0)})`}
+function shade(hex,f){const n=parseInt(hex.slice(1),16);const m=c=>Math.min(255,Math.round(((n>>c)&255)*f));return `rgb(${m(16)},${m(8)},${m(0)})`}
 const off=(a,fx,fz,fh)=>({x:a.x+(fx-fz)*ISO.tw/2,y:a.y+(fx+fz)*ISO.th/2-fh*ISO.zh});
 function pg(pts,fill,attrs){return `<polygon points="${pts.map(p=>p.x.toFixed(1)+','+p.y.toFixed(1)).join(' ')}" fill="${fill}"${attrs||''}/>`}
 /* one voxel = three faces. anchor a = back corner at base height. */
@@ -1041,14 +1041,56 @@ function vox(a,fx,fz,fh,sx,sz,sh,color){
 }
 /* ---- furniture pieces (draw at anchor) ---- */
 const WOODS=['#B98A5E','#8A5F3C','#E8E2D4'];
-function pcBookcase(a,style){
+/* v0.12: books are individuals now — spines out, each clickable, each physically pullable */
+let PULL=null,pullRAF=null;
+function pcBookcase(a,style,key){
   const w=WOODS[style||0];
   let s=vox(a,.05,.1,0,.18,.8,2.4,w);
   [0.05,0.85,1.65].forEach(h=>{s+=vox(a,.2,.1,h,.5,.8,.1,shade(w,.9))});
-  VOLUMES.slice(0,4).forEach((v,i)=>{s+=vox(a,.26,.14+i*.17,1.75,.34,.13,.42+Math.min(v.n,10)*.02,v.c)});
-  VOLUMES.slice(0,3).forEach((v,i)=>{s+=vox(a,.28,.18+i*.2,.95,.3,.12,.46,shade(v.c,.82))});
+  VOLUMES.slice(0,4).forEach((v,i)=>{
+    const shelfH=i<2?1.75:0.95, slot=i%2;
+    let fx=.26, fz=.16+slot*.36, pull=0, tip=0;
+    if(PULL&&PULL.key===key&&PULL.ix===i){pull=PULL.t*.62;tip=PULL.t*.14}
+    const book=vox(a,fx+pull,fz,shelfH-tip,.3,.28,.6+Math.min(v.n,8)*.015,v.c)
+      +vox(a,fx+pull+.31,fz+.05,shelfH-tip+.1,.015,.18,.34,shade(v.c,1.45));
+    s+=`<g data-book="${key}|${i}">${book}</g>`;
+  });
   return s;
 }
+function animatePull(key,ix,open){
+  if(pullRAF&&HAS_RAF)cancelAnimationFrame(pullRAF);
+  PULL={key,ix,t:0};
+  if(!HAS_RAF){PULL.t=1;renderScene();if(open)open();return}
+  const t0=performance.now();
+  const fr=ts=>{
+    PULL.t=Math.min(1,(ts-t0)/420);
+    renderScene();
+    if(PULL.t<1)pullRAF=requestAnimationFrame(fr);
+    else setTimeout(()=>{if(open)open()},170);
+  };
+  pullRAF=requestAnimationFrame(fr);
+}
+function pullBack(){
+  if(!PULL)return;
+  if(!HAS_RAF){PULL=null;renderScene();return}
+  if(pullRAF)cancelAnimationFrame(pullRAF);
+  const start=PULL.t,t0=performance.now();
+  const fr=ts=>{
+    PULL.t=Math.max(0,start*(1-(ts-t0)/280));
+    renderScene();
+    if(PULL.t>0)pullRAF=requestAnimationFrame(fr);
+    else{PULL=null;renderScene()}
+  };
+  pullRAF=requestAnimationFrame(fr);
+}
+function bookClick(key,ix){
+  const [gx,gz]=key.split(',').map(Number);
+  const adj=[[gx+1,gz],[gx,gz+1],[gx-1,gz],[gx,gz-1]].filter(([x,z])=>walkableAt(x,z,0));
+  const near=adj.some(([x,z])=>x===MINI.gx&&z===MINI.gz&&MINI.lv===0);
+  const go=()=>animatePull(key,ix,()=>showVolUI(ix));
+  if(near)go();else if(adj.length)moveTo(adj[0][0],adj[0][1],0,go);else go();
+}
+function closeVol(){document.getElementById('volopen').classList.remove('show');pullBack()}
 function pcTrophy(a){
   let s=vox(a,.25,.25,0,.5,.5,.9,'#D8D2C4');
   const b=TROPHIES[TROPHIES.length-1]||[];
@@ -1075,8 +1117,8 @@ function pcLadder(a){const r='#8A5F3C';
   [0.3,0.8,1.3,1.8].forEach(h=>{s+=vox(a,.15,.06,h,.68,.06,.07,shade(r,.85))});return s}
 function pcPlat(a){return vox(a,.04,.04,0,.09,.09,1.8,'#8A7A5C')+vox(a,0,0,1.8,1,1,.2,'#C8B896')}
 const FURN_KIND={
-  bookcase:{label:'책장',draw:pcBookcase,act:'shelf'},
-  bookcase2:{label:'책장 (밝은)',draw:a=>pcBookcase(a,2),act:'shelf'},
+  bookcase:{label:'책장',draw:(a,st,key)=>pcBookcase(a,st||0,key),act:'shelf'},
+  bookcase2:{label:'책장 (밝은)',draw:(a,st,key)=>pcBookcase(a,2,key),act:'shelf'},
   trophy:{label:'트로피 스탠드',draw:pcTrophy},
   rug:{label:'러그',draw:pcRug,flat:true},
   plant:{label:'화분',draw:pcPlant},
@@ -1107,7 +1149,7 @@ function worldToCss(p){
   return {x:(p.x-(CAM.x-vw/2))*sc-(vw*sc-cw)/2,y:(p.y-(CAM.y-vh/2))*sc-(vh*sc-ch)/2,sc};
 }
 function camTick(){
-  const t=P(MINI.gx,MINI.gz,MINI.h);
+  const t=P(MINI.fx!==undefined?MINI.fx:MINI.gx,MINI.fz!==undefined?MINI.fz:MINI.gz,MINI.h);
   CAM.x+=(t.x-CAM.x)*0.1;CAM.y+=((t.y-34)-CAM.y)*0.1;   /* TEACH: 0.1 = camera laziness. 1 = rigid, 0.03 = dreamy */
   const svg=document.getElementById('scene');
   if(svg&&document.getElementById('scr-room').classList.contains('active')){
@@ -1142,21 +1184,46 @@ function bfsPath(from,to){
   }
   return null;
 }
+/* v0.12: she HOPS between tiles now — fractional tween + parabolic arc, no warping.
+   TEACH: hop height .22, step 170ms, climb 260ms — the whole gait lives in three numbers. */
+let moveRAF=null;
+const HAS_RAF=typeof requestAnimationFrame!=='undefined';
+function faceStep(p,n){const dx=n.gx-p.gx,dz=n.gz-p.gz;return dx>0?'se':dx<0?'nw':dz>0?'sw':'ne'}
 function moveTo(gx,gz,lv,then){
   const path=bfsPath({gx:MINI.gx,gz:MINI.gz,lv:MINI.lv},{gx,gz,lv:lv||0});
   if(!path||path.length<2){if(then)then();return}
-  clearInterval(moveTimer);let i=1;
-  moveTimer=setInterval(()=>{
-    const n=path[i],p=path[i-1];
-    if(n.lv!==p.lv){MINI={...MINI,gx:n.gx,gz:n.gz,h:n.lv,lv:n.lv,facing:'ne',frame:MINI.frame^1}}
-    else{
-      const dx=n.gx-p.gx,dz=n.gz-p.gz;
-      MINI={...MINI,gx:n.gx,gz:n.gz,h:n.lv,lv:n.lv,frame:MINI.frame^1,
-        facing:dx>0?'se':dx<0?'nw':dz>0?'sw':'ne'};
-    }
+  clearInterval(moveTimer);if(moveRAF&&HAS_RAF)cancelAnimationFrame(moveRAF);
+  if(!HAS_RAF){ /* headless fallback: discrete stepping so tests stay honest */
+    let i=1;
+    moveTimer=setInterval(()=>{
+      const n=path[i];MINI={...MINI,gx:n.gx,gz:n.gz,h:n.lv,lv:n.lv,frame:MINI.frame^1,facing:faceStep(path[i-1],n)};
+      renderScene();
+      if(++i>=path.length){clearInterval(moveTimer);MINI.frame=0;renderScene();if(then)then()}
+    },60);
+    return;
+  }
+  let seg=1,t0=null;
+  const STEP=170,CLIMB=260;
+  function frame(ts){
+    if(t0===null)t0=ts;
+    const p=path[seg-1],n=path[seg];
+    const climb=n.lv!==p.lv;
+    const t=Math.min(1,(ts-t0)/(climb?CLIMB:STEP));
+    MINI.facing=climb?'ne':faceStep(p,n);
+    MINI.fx=p.gx+(n.gx-p.gx)*t;
+    MINI.fz=p.gz+(n.gz-p.gz)*t;
+    MINI.h=p.lv+(n.lv-p.lv)*t;
+    MINI.hop=climb?0:Math.sin(t*Math.PI)*0.22;
+    MINI.frame=t<0.5?1:0;
     renderScene();
-    if(++i>=path.length){clearInterval(moveTimer);MINI.frame=0;renderScene();if(then)then()}
-  },155);
+    if(t>=1){
+      MINI.gx=n.gx;MINI.gz=n.gz;MINI.lv=n.lv;MINI.h=n.lv;
+      MINI.fx=MINI.fz=undefined;MINI.hop=0;t0=ts;seg++;
+      if(seg>=path.length){MINI.frame=0;renderScene();if(then)then();return}
+    }
+    moveRAF=requestAnimationFrame(frame);
+  }
+  moveRAF=requestAnimationFrame(frame);
 }
 /* ---- the scene ---- */
 function renderScene(){
@@ -1182,13 +1249,14 @@ function renderScene(){
     const [gx,gz]=key.split(',').map(Number);
     const plat=isPlat(gx,gz);
     const kind=FURN_KIND[f.kind];
-    const str=`<g${kind.act?` data-act="${kind.act}"`:''} data-f="${key}">${kind.draw(P(gx,gz,plat?2:0),f.style)}</g>`;
+    const str=`<g${kind.act?` data-act="${kind.act}"`:''} data-f="${key}">${kind.draw(P(gx,gz,plat?2:0),f.style,key)}</g>`;
     if(kind.flat)out+=str;
     else items.push({k:(gx+gz)*100+(plat?20:0),str});
   });
   PLAT.forEach(([gx,gz])=>{items.push({k:(gx+gz)*100+17,str:`<g data-p="${gx},${gz}">${pcPlat(P(gx,gz,0))}</g>`})});
   items.push({k:(LADDER.gx+LADDER.gz)*100+16,str:`<g>${pcLadder(P(LADDER.gx,LADDER.gz,0))}</g>`});
-  items.push({k:(MINI.gx+MINI.gz)*100+(MINI.lv===2?23:3),str:`<g data-act="mini">${voxMinimi(P(MINI.gx,MINI.gz,MINI.h),MINI_CFG,MINI.facing,MINI.frame)}</g>`});
+  const mfx=MINI.fx!==undefined?MINI.fx:MINI.gx, mfz=MINI.fz!==undefined?MINI.fz:MINI.gz;
+  items.push({k:(Math.round(mfx)+Math.round(mfz))*100+(MINI.lv===2?23:3),str:`<g data-act="mini">${voxMinimi(P(mfx,mfz,MINI.h+(MINI.hop||0)),MINI_CFG,MINI.facing,MINI.frame)}</g>`});
   items.sort((a,b)=>a.k-b.k);
   svg.innerHTML=out+items.map(i=>i.str).join('');
 }
@@ -1279,12 +1347,6 @@ function tapMini(){
   room.appendChild(h);setTimeout(()=>h.remove(),1000);
 }
 function tapLamp(){lampOn=!lampOn;renderScene();toast(lampOn?'조명 켬 — 따뜻하게':'조명 끔')}
-function openShelf(key){
-  const [gx,gz]=key.split(',').map(Number);
-  const adj=[[gx+1,gz],[gx,gz+1],[gx-1,gz],[gx,gz-1]].filter(([x,z])=>walkableAt(x,z,0));
-  if(!adj.length){showVolUI(0);return}
-  moveTo(adj[0][0],adj[0][1],0,()=>showVolUI(0));
-}
 function showVolUI(i){
   const v=VOLUMES[i];
   document.getElementById('voltitle').textContent=v.t;
@@ -1373,18 +1435,21 @@ function cycleBGM(){
 }
 document.addEventListener('DOMContentLoaded',()=>{
   document.getElementById('scene').addEventListener('click',e=>{
-    const g=e.target.closest('[data-act],[data-f],[data-g],[data-p]');
-    if(!g)return;
     if(editMode){
-      if(g.dataset.f!==undefined){removeAt(g.dataset.f);toast('들었어요 — 다른 곳에 놓아 보세요');return}
-      const cell=g.dataset.g||g.dataset.p;
-      if(cell){const [gx,gz]=cell.split(',').map(Number);placeAt(gx,gz)}
+      const f=e.target.closest('[data-f]');
+      if(f){removeAt(f.dataset.f);toast('들었어요 — 다른 곳에 놓아 보세요');return}
+      const c=e.target.closest('[data-g],[data-p]');
+      if(c){const cell=c.dataset.g||c.dataset.p;const [gx,gz]=cell.split(',').map(Number);placeAt(gx,gz)}
       return;
     }
+    const bk=e.target.closest('[data-book]');
+    if(bk){const [key,ix]=bk.dataset.book.split('|');bookClick(key,+ix);return}
+    const g=e.target.closest('[data-act],[data-f],[data-g],[data-p]');
+    if(!g)return;
     if(g.dataset.act==='mini'){tapMini();return}
     if(g.dataset.act==='radio'){cycleBGM();return}
     if(g.dataset.act==='lamp'){tapLamp();return}
-    if(g.dataset.act==='shelf'){openShelf(g.dataset.f);return}
+    if(g.dataset.act==='shelf'){bookClick(g.dataset.f,0);return}
     if(g.dataset.g){const [gx,gz]=g.dataset.g.split(',').map(Number);moveTo(gx,gz,0);return}
     if(g.dataset.p){const [gx,gz]=g.dataset.p.split(',').map(Number);moveTo(gx,gz,2);return}
   });
