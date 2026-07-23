@@ -66,6 +66,16 @@
 - [ ] Boards → 미리보기 minting vote → vote → try voting twice (the polite refusal is charming)
 - [ ] Closing line: "동시성은 외로움의 반대말" / "everyone's moon, your serial number"
 
+## v0.8 — unnumbered moments (`versions/kept_v0.8_unnumbered.html`)
+**Reel:** "당신의 순간이 번호를 얻기 전에"
+- [ ] Catalog → ＋ 만들기 → type "listening to my favorite song on repeat" slowly → №101 surfaces as did-you-mean → say "비슷하지만, 내 건 달라" → **mint anyway**
+- [ ] The №___ card appears — hold on the blank slot ("번호를 기다리는 중")
+- [ ] Keep it → the stamp reads "№___ joins your index"
+- [ ] **THE moment**: tap the retro-mint demo → "№601. You were keeping it before it had a name." → founding keeper chip → cut to timeline: every old card now says 601. Film this in one take, no narration until after
+- [ ] BUG #5 beat: show the failing test on the founder's own sentence, then the fix ("단어 하나 겹치면 충분해야 한다")
+- [ ] BUG #6 beat: type 첫눈 → nothing (old build) → fix → suggestion appears ("한국어는 두 글자면 단어다")
+- [ ] Close on the privacy line: the app learns the *names*, never the photos
+
 ## v0.7 — the first minute (`versions/kept_v0.7_onboarding.html`)
 **Reel:** "온보딩이 곧 첫 기록"
 - [ ] ONE UNBROKEN TAKE, stopwatch overlay optional: open app → "오늘 뭘 savor 했나요?" → tap №128 → sample → note → 담기 → stamp → overview card. Under a minute

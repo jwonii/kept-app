@@ -384,7 +384,8 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:99;op
     </div>
     <div class="chips" id="famchips"></div>
     <div class="catlist" id="catlist"></div>
-    <p class="wallnote">● common · ❄ seasonal · ◆ rare · ★ legendary<br>Missing one? A few new numbers are minted every month.</p>
+    <p class="wallnote">● common · ❄ seasonal · ◆ rare · ★ legendary</p>
+    <div style="padding:4px 20px 10px"><button class="btn ghost" onclick="openNew()">＋ 나만의 순간 만들기 · mint one for your circle</button></div>
   </section>
 
   <!-- ================= DETAIL ================= -->
@@ -393,10 +394,10 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:99;op
     <div class="hero" id="dhero"></div>
     <div class="dbody">
       <button class="btn" id="dcta">Keep this moment</button>
-      <div id="dmine-wrap"><div class="sec"><b>Your keeps</b></div><div class="strip" id="dmine"></div></div>
-      <div class="sec"><b>The wall</b><span>모두에게 공개된 keeps</span></div>
+      <div class="sec"><b id="dwall-title">The wall</b><span>모두의 순간</span></div>
       <div class="wall2" id="dwall"></div>
-      <p class="wallnote">First names only · “felt this” has no counter · report hides instantly</p>
+      <div id="dmine-wrap"><div class="sec"><b>Your keeps</b></div><div class="strip" id="dmine"></div></div>
+      <p class="wallnote" id="dfoot">First names only · “felt this” has no counter · report hides instantly</p>
     </div>
   </section>
 
@@ -485,6 +486,33 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:99;op
       <button class="btn ghost" onclick="openRecap()">▶ Your July, kept — watch the recap</button>
     </div>
   </section>
+
+  <!-- ================= NEW CUSTOM ENTRY (v0.8) ================= -->
+  <div class="ov" id="newov" onclick="if(event.target===this)this.classList.remove('show')">
+    <div class="sheet">
+      <div class="grab"></div>
+      <div class="h-big" style="font-size:22px">№___ <span class="kr">나만의 순간</span></div>
+      <p class="subnote" style="font-size:12.5px;color:var(--ink-soft);margin:4px 0 14px">Mint it for your solo index or circle — always allowed. It goes public only if many people mint the same feeling.</p>
+      <div class="chips" style="padding:0 0 10px" id="newfams"></div>
+      <div class="search" style="margin:0 0 8px"><input id="newphrase" placeholder="Name the moment… 순간을 이름 지어 주세요" oninput="suggestNew()"></div>
+      <div id="newsugg"></div>
+      <button class="btn ink" id="mintbtn" style="margin-top:10px" onclick="mintNew()">Mint for my circle · №___</button>
+      <p class="wallnote">Unnumbered moments never appear on public walls or official boards</p>
+    </div>
+  </div>
+
+  <!-- ================= RETRO-MINT NOTICE (v0.8 demo) ================= -->
+  <div class="ov" id="mintnotice" onclick="if(event.target===this)this.classList.remove('show')">
+    <div class="sheet" style="text-align:center">
+      <div class="grab"></div>
+      <div class="eyebrow" style="margin-top:6px">이 순간이 정식 발행됐어요</div>
+      <div class="h-big" style="font-size:40px;margin:10px 0 2px" id="mn-no">№601</div>
+      <div style="font-size:16px;font-weight:700" id="mn-phrase"></div>
+      <p class="subnote" style="font-size:13px;color:var(--ink-soft);margin:12px 0 6px">Your moment became official. <b>You were keeping it before it had a name.</b><br>모든 과거 기록이 새 번호를 이어받았어요.</p>
+      <div style="margin:12px 0 6px"><span class="chip" style="background:var(--gold);color:#1C1208;border-color:var(--gold);font-weight:800">✦ founding keeper</span></div>
+      <button class="btn ghost" style="margin-top:12px" onclick="document.getElementById('mintnotice').classList.remove('show')">고마워요</button>
+    </div>
+  </div>
 
   <!-- ================= MINT VOTE (v0.6) ================= -->
   <div class="ov" id="mintov" onclick="if(event.target===this)this.classList.remove('show')">
@@ -655,6 +683,71 @@ const ITEMS=[
 ];
 ITEMS.forEach(i=>i.c=colorOf(i.n,i.f));
 const byN=n=>ITEMS.find(i=>i.n===n);
+/* v0.8: display number — customs show a blank slot until minted */
+const D=it=>it.mintedAs||(it.custom?'___':it.n);
+const FAM_ART={sky:'stars',love:'gift',sense:'rain',food:'coffee',season:'leaves',quiet:'window',first:'road',magic:'clouds'};
+let CUSTOM_SEQ=9000,newFam='sense';
+/* similarity for "did you mean" — lexical tier-0 stand-in; real app embeds (see concept §2) */
+const STOP=new Set(['the','and','for','with','when','that','this','its','are','was','you','your']);
+function simScore(q,it){
+  const norm=s=>s.toLowerCase().replace(/[.,'"“”!?]/g,'');
+  const tok=s=>norm(s).split(/\s+/).filter(w=>w.length>2&&!STOP.has(w));
+  const qt=tok(q),tt=new Set(tok(it.en));
+  const overlap=qt.filter(w=>tt.has(w)).length;
+  /* denominator = the SHORTER side, stopwords out — one strong shared word
+     ("song") should be enough to surface a suggestion. real app: embeddings. */
+  let s=overlap/Math.max(Math.min(qt.length,tt.size),1);
+  if(it.kr&&q.length>1&&(it.kr.includes(q)||q.includes(it.kr.replace('.',''))))s+=.6;
+  const ql=norm(q),el=norm(it.en);
+  if(ql.length>4&&(el.includes(ql)||ql.includes(el.slice(0,-1))))s+=.4;
+  return s;
+}
+function openNew(){
+  newFam='sense';
+  document.getElementById('newfams').innerHTML=Object.entries(FAM).map(([k,f])=>
+    `<span class="chip ${k===newFam?'on':''}" onclick="newFam='${k}';openNewFams()">${f.name}</span>`).join('');
+  document.getElementById('newphrase').value='';
+  document.getElementById('newsugg').innerHTML='';
+  document.getElementById('newov').classList.add('show');
+}
+function openNewFams(){
+  document.getElementById('newfams').innerHTML=Object.entries(FAM).map(([k,f])=>
+    `<span class="chip ${k===newFam?'on':''}" onclick="newFam='${k}';openNewFams()">${f.name}</span>`).join('');
+}
+function suggestNew(){
+  const q=document.getElementById('newphrase').value.trim();
+  const box=document.getElementById('newsugg');
+  /* hangul packs a word into 2 syllables — a latin-centric min-length of 3 silently killed KR queries */
+  const minLen=/[가-힣]/.test(q)?2:3;
+  if(q.length<minLen){box.innerHTML='';return}
+  const hits=ITEMS.map(it=>({it,s:simScore(q,it)})).filter(x=>x.s>=.3).sort((a,b)=>b.s-a.s).slice(0,3);
+  box.innerHTML=hits.length?`<p class="wallnote" style="text-align:left;margin:2px 0 8px">이미 있는 순간일까요? · did you mean —</p>`+
+    hits.map(({it})=>`<div class="mintrow" onclick="document.getElementById('newov').classList.remove('show');openDetail(${it.n})">
+      <b>${D(it)}. ${it.en}</b><i>${it.kr||FAM[it.f].name}</i></div>`).join('')
+    :'';
+}
+function mintNew(){
+  const q=document.getElementById('newphrase').value.trim();
+  if(!q){toast('이름을 지어 주세요 — name it first');return}
+  const n=++CUSTOM_SEQ;
+  const item={n,en:q,kr:'',f:newFam,rar:'c',keep:0,art:FAM_ART[newFam],custom:true,mine:false};
+  item.c=colorOf(n,newFam);
+  ITEMS.push(item);
+  document.getElementById('newov').classList.remove('show');
+  renderCat();
+  toast('№___ minted for your circle — keep it anytime');
+  openDetail(n);
+}
+/* retro-mint demo: the payoff notification */
+let NEXT_OFFICIAL=601;
+function mintDemo(n){
+  const it=byN(n);if(!it||!it.custom||it.mintedAs)return;
+  it.mintedAs=NEXT_OFFICIAL++;it.keep=213;it.founding=true;
+  document.getElementById('mn-no').textContent='№'+it.mintedAs;
+  document.getElementById('mn-phrase').textContent=it.mintedAs+'. '+it.en;
+  document.getElementById('mintnotice').classList.add('show');
+  renderCat();renderTimeline();openDetail(n);
+}
 let keeps=[
   {n:600,note:'It followed us the whole drive home.',date:'Jul 10',aud:'pool',v:1},
   {n:386,note:'Petrichor on 5th Avenue.',date:'Jul 8',aud:'me',v:2},
@@ -754,9 +847,9 @@ function renderCat(){
   const list=ITEMS.filter(i=>(state.fam==='all'||i.f===state.fam)&&(!q||i.en.toLowerCase().includes(q)||i.kr.includes(q)||String(i.n).includes(q)));
   document.getElementById('catlist').innerHTML=list.length?list.map(i=>`
     <div class="crow" onclick="openDetail(${i.n})">
-      <div class="num" style="background:${i.c}">${i.n}</div>
-      <div class="tx"><b>${i.en}</b><i>${i.kr}</i><span>${FAM[i.f].name} · ${i.keep} keepers</span>${i.feas?`<div class="feas">◉ ${i.feas}</div>`:''}</div>
-      <div class="right"><div class="rar">${RAR[i.rar]}</div>${i.mine?'<div class="kept">✓</div>':''}</div>
+      <div class="num" style="background:${i.c}">${D(i)}</div>
+      <div class="tx"><b>${i.en}</b><i>${i.kr||'나만의 순간'}</i><span>${i.custom&&!i.mintedAs?'circle only · unnumbered':FAM[i.f].name+' · '+i.keep+' moments'}</span>${i.feas?`<div class="feas">◉ ${i.feas}</div>`:''}</div>
+      <div class="right"><div class="rar">${i.custom&&!i.mintedAs?'№?':RAR[i.rar]}</div>${i.mine?'<div class="kept">✓</div>':''}</div>
     </div>`).join('')
     :`<div class="empty">${doodleEmpty()}<b>그 № 는 아직 없어요</b><span>No entry matches — maybe it's waiting to be minted. Suggest it.</span></div>`;
 }
@@ -766,16 +859,24 @@ function openDetail(n){
   state.detail=n;
   document.getElementById('dhero').style.background=it.c;
   document.getElementById('dhero').innerHTML=
-    `<div class="no">№${it.n} · ${FAM[it.f].name.toUpperCase()} · ${FAM[it.f].kr}</div>
-     <div class="bandtext">${it.n}. ${it.en}</div><div class="bandkr">${it.kr}</div>
-     <div class="meta"><span class="chip">${RAR[it.rar]} ${({c:'common',s:'seasonal',r:'rare',l:'legendary'})[it.rar]}</span><span class="chip">${it.keep} keepers</span>${it.rar==='s'?'<span class="chip">🌕 event nights</span>':''}</div>`;
+    `<div class="no">№${D(it)} · ${FAM[it.f].name.toUpperCase()} · ${FAM[it.f].kr}</div>
+     <div class="bandtext">${D(it)}. ${it.en}</div><div class="bandkr">${it.kr}</div>
+     <div class="meta"><span class="chip">${it.custom&&!it.mintedAs?'№? unnumbered':RAR[it.rar]+' '+({c:'common',s:'seasonal',r:'rare',l:'legendary'})[it.rar]}</span><span class="chip">${it.custom&&!it.mintedAs?'circle only':it.keep+' moments'}</span>${it.rar==='s'&&!it.custom?'<span class="chip">🌕 event nights</span>':''}${it.founding?'<span class="chip" style="border-color:var(--gold);color:var(--gold)">✦ founding keeper</span>':''}</div>`;
   const cta=document.getElementById('dcta');cta.style.background=it.c;cta.onclick=()=>openCapture(n);
   const mine=keeps.filter(k=>k.n===n);
   document.getElementById('dmine-wrap').style.display=mine.length?'block':'none';
   document.getElementById('dmine').innerHTML=mine.map(k=>
     `<div class="print"><div class="ph">${art(it.art,k.v)}</div><div class="cap"><span class="lay">${({me:'나만',circle:'서클',pool:'모두'})[k.aud]}</span>${k.date}</div></div>`).join('');
-  document.getElementById('dwall').innerHTML=['Mina · Seoul','Dana · Portland','Jae','Noor · Kyoto'].map((nm,ix)=>
+  if(it.custom&&!it.mintedAs){
+    document.getElementById('dwall-title').textContent='The wall';
+    document.getElementById('dwall').innerHTML=`<div class="empty" style="grid-column:1/-1">${doodleEmpty()}<b>공개 벽이 없어요</b><span>Unnumbered moments stay in your circle — they get a wall when they get a number.</span></div>`;
+    document.getElementById('dfoot').innerHTML=`▶ <span style="cursor:pointer;font-weight:700;color:var(--gold)" onclick="mintDemo(${it.n})">demo: 213 others minted something like this</span>`;
+  }else{
+    document.getElementById('dwall-title').textContent='The wall · '+it.keep+' moments';
+    document.getElementById('dfoot').textContent='First names only · “felt this” has no counter · report hides instantly';
+    document.getElementById('dwall').innerHTML=['Mina · Seoul','Dana · Portland','Jae','Noor · Kyoto'].map((nm,ix)=>
     `<div class="print"><div class="ph">${art(it.art,ix+10)}</div><div class="cap"><span>${nm}</span><span class="felt" onclick="this.textContent=this.textContent.startsWith('♡')?'♥ felt this':'♡ felt this'">♡ felt this</span></div></div>`).join('');
+  }
   showScreen('scr-detail');
 }
 /* ============================ boards (live since v0.4) ============================ */
@@ -992,7 +1093,7 @@ function renderTimeline(){
     const it=byN(k.n);
     return `<div class="tl-card" onclick="openDetail(${it.n})">
       <div class="ph">${art(it.art,k.v)}</div>
-      <div class="band" style="background:${it.c}"><div class="bandtext">${it.n}. ${it.en}</div></div>
+      <div class="band" style="background:${it.c}"><div class="bandtext">${D(it)}. ${it.en}</div></div>
       <div class="note"><p><span class="lay">${({me:'나만',circle:'서클',pool:'모두'})[k.aud]}</span>${k.note}${k.event?`<span class="evstamp" style="display:block">🌕 ${k.event.label} · keeper №${k.event.no.toLocaleString()}</span>`:''}</p><time>${k.date}</time></div>
     </div>`}).join('');
 }
@@ -1002,7 +1103,7 @@ const PRESETS=[['원본','none'],['Golden','sepia(.35) saturate(1.2) brightness(
 function openCapture(n){
   cap={n,pick:null,preset:'none',aud:'me'};
   const it=byN(n);
-  document.getElementById('capdot').style.background=it.c;document.getElementById('capdot').textContent=it.n;
+  document.getElementById('capdot').style.background=it.c;document.getElementById('capdot').textContent=D(it);
   document.getElementById('captitle').textContent=it.en;
   document.getElementById('note').value='';
   document.getElementById('pickrow').innerHTML=[4,5,6].map(v=>`<div class="pick" onclick="pickArt(${v},this)">${art(it.art,v)}</div>`).join('');
@@ -1023,9 +1124,9 @@ function saveCap(){
   const boardMsgs=fillBoardsOnKeep(cap.n,cap.pick||1);
   document.getElementById('result').innerHTML=
     `<div class="ph">${cap.pick?art(it.art,cap.pick):''}</div>
-     <div class="band" style="background:${it.c}"><div class="bandtext">${it.n}. ${it.en}</div><div class="bandkr" style="font-size:13px;margin-top:5px">${it.kr}</div></div>`;
+     <div class="band" style="background:${it.c}"><div class="bandtext">${D(it)}. ${it.en}</div><div class="bandkr" style="font-size:13px;margin-top:5px">${it.kr}</div></div>`;
   const svg=document.querySelector('#result .ph svg');if(svg&&cap.preset!=='none')svg.style.filter=cap.preset;
-  document.getElementById('keptline').innerHTML=`Kept. <b>№${it.n}</b> joins your index.`+({me:'',circle:' Shared with your circle.',pool:' On the wall, first name only.'})[cap.aud]
+  document.getElementById('keptline').innerHTML=`Kept. <b>№${D(it)}</b> joins your index.`+({me:'',circle:' Shared with your circle.',pool:' On the wall, first name only.'})[cap.aud]
     +(keep.event?`<br><span style="color:var(--gold);font-weight:800">🌕 ${keep.event.label} · you are keeper №${keep.event.no.toLocaleString()}</span>`:'')
     +(boardMsgs.length?`<br><span style="color:var(--gold);font-weight:700">▦ ${boardMsgs.join(' · ')}</span>`:'');
   document.getElementById('certbtn').style.display=keep.event?'flex':'none';
@@ -1038,7 +1139,7 @@ function finishCap(){
   closeCap();
   if(onbFirst){onbFirst=false;showScreen('scr-today');showOverview();
     toast('Kept. Your first. 149 more to find.');return}
-  showScreen('scr-room');toast('№'+cap.n+' kept · '+(46+keeps.length)+' in your index');
+  showScreen('scr-room');toast('№'+D(byN(cap.n))+' kept · '+(46+keeps.length)+' in your index');
 }
 /* ============================ v0.7: do-first onboarding ============================ */
 let onbFirst=false;
@@ -1078,7 +1179,7 @@ function openRecap(){
   document.getElementById('rmeta').textContent=ms.length+' moments · '+(ms.length*2.6|0)+' seconds · made automatically';
   ms.forEach(k=>{
     const it=byN(k.n);
-    rBeats.push({html:`<div class="rbeat cardb" style="background:${it.c}"><div><div class="bandtext">${it.n}. ${it.en}</div><div class="bandkr">${it.kr}</div></div></div>`,dur:1100});
+    rBeats.push({html:`<div class="rbeat cardb" style="background:${it.c}"><div><div class="bandtext">${D(it)}. ${it.en}</div><div class="bandkr">${it.kr}</div></div></div>`,dur:1100});
     rBeats.push({html:`<div class="rbeat"><div class="ph">${art(it.art,k.v,false)}</div></div>`,dur:1500});
   });
   document.getElementById('rsegs').innerHTML=rBeats.map(()=>'<i><b></b></i>').join('');
@@ -1129,7 +1230,7 @@ async function saveStoryCard(){
   // the band text
   ctx.fillStyle='rgba(16,13,9,.93)';
   ctx.font='800 92px -apple-system, Helvetica, Pretendard, sans-serif';
-  const yEnd=wrapText(ctx,`${it.n}. ${it.en}`,80,1220,920,104);
+  const yEnd=wrapText(ctx,`${D(it)}. ${it.en}`,80,1220,920,104);
   ctx.font='650 52px Pretendard, -apple-system, sans-serif';
   ctx.fillStyle='rgba(16,13,9,.72)';
   wrapText(ctx,it.kr,80,yEnd+110,920,62);
@@ -1144,8 +1245,9 @@ async function saveStoryCard(){
   const data=cv.toDataURL('image/png');
   const prev=document.getElementById('cardprev');
   prev.querySelector('img').src=data;prev.classList.add('show');
-  const a=document.createElement('a');a.href=data;a.download=`kept_no${it.n}_story.png`;a.click();
-  toast('Story card saved · kept_no'+it.n+'_story.png');
+  const fno=it.mintedAs||(it.custom?'unnumbered':it.n);
+  const a=document.createElement('a');a.href=data;a.download=`kept_no${fno}_story.png`;a.click();
+  toast('Story card saved · kept_no'+fno+'_story.png');
 }
 /* keeper certificate (v0.6): the personalized event-night gift, as a real PNG */
 async function saveCertificate(){

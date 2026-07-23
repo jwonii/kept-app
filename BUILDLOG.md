@@ -6,6 +6,15 @@ Format per entry: date · version · what happened · **reel-ability** rating (�
 
 ---
 
+## 2026-07-23 · v0.8 — unnumbered moments (`versions/kept_v0.8_unnumbered.html`)
+
+- **The shower-thought feature, working end-to-end.** Catalog → "＋ 나만의 순간 만들기": pick a family, name the moment, live "did you mean" suggestions appear as you type — and **"mint anyway" is never blocked** (locked decision: suggestions advise, publicization is the only gated step). The custom card renders with a **blank number slot — №___** — in a family-generated color, fully keepable, circle-only, never on public walls or official boards. 🎬🎬
+- **The retro-mint payoff**: on a custom entry, "demo: 213 others minted something like this" → the notification — *"№601. Your moment became official. You were keeping it before it had a name."* — founding-keeper mark, and every past keep on the timeline **inherits the number instantly** (___ → 601 everywhere: catalog, cards, recap, story-card export). 🎬🎬🎬 (this is the single most filmable moment in the app so far)
+- **Moments-first restructure** (locked): entry pages now lead with the wall ("The wall · 268 moments") directly under the hero; your keeps follow; catalog rows count "moments." Boards keep their tab per decision — quick access drives participation.
+- **BUG #5 — the app failed the founder's own example.** 🎬🎬 The did-you-mean scored "listening to my favorite song on repeat" vs №101 "When the song matches the moment" at 0.25 — below threshold — because only one meaningful word overlaps and stopwords ("the", "when") polluted the denominator. Fix: stopword filter + shorter-side denominator, so one strong shared word ("song") is enough to surface a suggestion. On-camera beat: the exact sentence from the product discussion, failing, then found. Also the honest lesson: this is why the real app uses embeddings, not word matching.
+- **BUG #6 — hangul broke my Latin assumptions.** 🎬 The suggestion box required 3+ characters before searching — reasonable for English, silently dead for Korean, where 첫눈 is a complete word in 2 syllables. Fix: hangul-aware minimum length. One-liner on camera: "한국어는 두 글자면 단어다."
+- Spec updated (`kept_concept.md`): unnumbered moments §2, seven-layer moderation locked as MUST-IMPLEMENT §12, moments-first §3, 2.5D minimi direction §6. **v0.9 queued**: isometric room, layered character creator, furniture placement.
+
 ## 2026-07-23 (overnight) · v0.7 — the first minute (`versions/kept_v0.7_onboarding.html`)
 
 - **Do-first onboarding**: the app now opens onto one full-screen question — "오늘 뭘 savor 했나요?" — five easy numbers, one tap → straight into the capture flow → your first stamp → back on Today with a single dismissible overview card ("there are also boards, circles, and your room — ⓘ Field Guide"). The walkthrough IS the first keep; ~40 seconds start to stamp. Per the locked decision: **nothing is time-gated** — the fine print on the onboarding screen says so explicitly. 🎬🎬 (film the whole first minute in one unbroken take — that's the reel)
