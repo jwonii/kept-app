@@ -264,8 +264,14 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:99;op
 .tl-card .note time{flex:none;font-size:11px;color:var(--ink-faint)}
 .lay{display:inline-block;font-size:9.5px;font-weight:800;border:1px solid var(--line);border-radius:4px;padding:1px 5px;margin-right:6px;color:var(--ink-soft);vertical-align:1px}
 /* ---------- capture ---------- */
-.ov{position:absolute;inset:0;z-index:80;background:color-mix(in oklab,var(--ink) 30%,transparent);backdrop-filter:blur(3px);display:none;align-items:flex-end}
-.ov.show{display:flex}
+/* v0.14: every sheet breathes — fade backdrop + rising sheet, no popping anywhere */
+.ov{position:absolute;inset:0;z-index:80;background:color-mix(in oklab,var(--ink) 30%,transparent);backdrop-filter:blur(3px);display:flex;align-items:flex-end;opacity:0;pointer-events:none;transition:opacity .28s ease}
+.ov.show{opacity:1;pointer-events:auto}
+.ov .sheet{transform:translateY(26px);transition:transform .34s cubic-bezier(.2,.85,.3,1)}
+.ov.show .sheet{transform:none}
+#recapov .rwrap,#recapov .rbtns{opacity:0;transform:translateY(20px)}
+#recapov.show .rwrap{animation:fanin .5s .06s cubic-bezier(.2,.85,.3,1) forwards}
+#recapov.show .rbtns{animation:fanin .5s .16s cubic-bezier(.2,.85,.3,1) forwards}
 .sheet{width:100%;background:var(--paper);border-radius:22px 22px 0 0;padding:12px 20px 30px;max-height:88%;overflow-y:auto;border-top:1px solid var(--line)}
 .grab{width:36px;height:4px;border-radius:4px;background:var(--line);margin:2px auto 16px}
 .caphead{display:flex;gap:11px;align-items:center;margin-bottom:14px}
@@ -554,7 +560,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:99;op
         <div class="rsegs" id="rsegs"></div>
         <div class="rbig" id="rbig"><i>▶</i></div>
       </div></div>
-      <div style="display:flex;flex-direction:column;gap:9px;margin-top:12px">
+      <div class="rbtns" style="display:flex;flex-direction:column;gap:9px;margin-top:12px">
         <button class="btn ink" onclick="event.stopPropagation();saveStoryCard()">Save story card · PNG</button>
         <button class="btn ghost" onclick="event.stopPropagation();toast('Shared a 9:16 story (mockup) — free, small wordmark')">Share to Stories</button>
       </div>
@@ -1058,19 +1064,50 @@ function vox(a,fx,fz,fh,sx,sz,sh,color){
 const WOODS=['#B98A5E','#8A5F3C','#E8E2D4'];
 /* v0.12: books are individuals now — spines out, each clickable, each physically pullable */
 let PULL=null,pullRAF=null;
+/* v0.14: the big bookcase — 2 tiles wide, books SEATED ON shelf tops (the old overlap
+   was books based at slab-BASE), spines out with squeezed-vertical titles you can read. */
+function inkFor(oklchStr){const m=oklchStr.match(/oklch\(([\d.]+)/);return (m&&parseFloat(m[1])>.62)?'#1C1914':'#F5F1E8'}
 function pcBookcase(a,style,key){
   const w=WOODS[style||0];
-  let s=vox(a,.05,.1,0,.18,.8,2.4,w);
-  [0.05,0.85,1.65].forEach(h=>{s+=vox(a,.2,.1,h,.5,.8,.1,shade(w,.9))});
+  let s=vox(a,.05,.08,0,.16,1.84,2.5,w);                              // back panel
+  s+=vox(a,.05,.02,0,.62,.08,2.5,w)+vox(a,.05,1.9,0,.62,.08,2.5,w);  // side panels
+  s+=vox(a,.05,.02,2.42,.62,1.96,.08,shade(w,.94));                  // roof
+  [0.4,1.45].forEach(h=>{s+=vox(a,.12,.08,h,.56,1.84,.1,shade(w,.9))});
+  /* ghost slots on the low shelf — room for volumes not yet made */
+  for(let i=0;i<3;i++)s+=vox(a,.2,.24+i*.5,.5,.4,.34,.7,shade(w,.8));
   VOLUMES.slice(0,4).forEach((v,i)=>{
-    const shelfH=i<2?1.75:0.95, slot=i%2;
-    let fx=.26, fz=.16+slot*.36, pull=0, tip=0;
+    const base=1.55, fz=.14+i*.44;
+    let pull=0,tip=0;
     if(PULL&&PULL.key===key&&PULL.ix===i){pull=PULL.t*.62;tip=PULL.t*.14}
-    const book=vox(a,fx+pull,fz,shelfH-tip,.3,.28,.6+Math.min(v.n,8)*.015,v.c)
-      +vox(a,fx+pull+.31,fz+.05,shelfH-tip+.1,.015,.18,.34,shade(v.c,1.45));
+    const sh=.82+Math.min(v.n,8)*.02;
+    let book=vox(a,.18+pull,fz,base-tip,.5,.38,sh,v.c)
+      +vox(a,.19+pull,fz+.02,base-tip+sh-.06,.5,.34,.03,shade(v.c,1.4));
+    const sp=off(a,.68+pull,fz+.19,base-tip+sh*.5);
+    book+=`<text x="${sp.x.toFixed(1)}" y="${sp.y.toFixed(1)}" transform="rotate(-90 ${sp.x.toFixed(1)} ${sp.y.toFixed(1)})" text-anchor="middle" font-size="5.4" font-weight="800" fill="${inkFor(v.c)}" textLength="${(sh*20-5).toFixed(0)}" lengthAdjust="spacingAndGlyphs">${v.t}</text>`;
     s+=`<g data-book="${key}|${i}">${book}</g>`;
   });
   return s;
+}
+/* v0.14: new inhabitable furniture */
+function pcSofa(a){
+  const C='#C08768';
+  let s=vox(a,.1,.08,0,.75,1.84,.42,C);
+  s+=vox(a,.05,.06,.42,.2,1.88,.6,shade(C,.86));                     // backrest (low-gx side)
+  s+=vox(a,.1,0,.1,.72,.12,.66,shade(C,.94))+vox(a,.1,1.88,.1,.72,.12,.66,shade(C,.94)); // arms
+  s+=vox(a,.26,.16,.42,.52,.78,.18,shade(C,1.12))+vox(a,.26,1.02,.42,.52,.78,.18,shade(C,1.12)); // cushions
+  return s;
+}
+function pcBed(a){
+  const F='#8A5F3C';
+  let s=vox(a,.05,.02,0,1.9,.1,1.05,F);                              // headboard
+  s+=vox(a,.05,.05,0,1.9,1.9,.3,F);                                  // frame
+  s+=vox(a,.12,.12,.3,1.76,1.76,.22,'#F2EEE3');                      // mattress
+  s+=vox(a,.35,.18,.52,1.3,.5,.16,'#FFFFFF');                        // pillow
+  s+=vox(a,.12,.96,.5,1.76,.92,.22,'#7A8FB0');                       // blanket (far half)
+  return s;
+}
+function pcBookstack(a){
+  return vox(a,.3,.3,0,.46,.36,.12,'#585A8E')+vox(a,.33,.27,.12,.4,.4,.12,'#C9705C')+vox(a,.36,.32,.24,.35,.3,.11,'#3E6B4F');
 }
 function animatePull(key,ix,open){
   if(pullRAF&&HAS_RAF)cancelAnimationFrame(pullRAF);
@@ -1098,18 +1135,59 @@ function pullBack(){
   };
   pullRAF=requestAnimationFrame(fr);
 }
+/* ring of walkable cells around a footprint */
+function adjOf(key){
+  const [ax,az]=key.split(',').map(Number);
+  const fp=FURN_KIND[(FURN[key]||{kind:'cushion'}).kind].fp||[1,1];
+  const cells=[];
+  for(let dx=-1;dx<=fp[0];dx++)for(let dz=-1;dz<=fp[1];dz++){
+    const edge=dx===-1||dz===-1||dx===fp[0]||dz===fp[1];
+    if(edge&&walkableAt(ax+dx,az+dz,0))cells.push([ax+dx,az+dz]);
+  }
+  return cells;
+}
+function standUp(){
+  if(MINI.pose==='stand')return;
+  MINI.pose='stand';MINI.seat=null;
+  if(MINI.dismount){MINI.gx=MINI.dismount.gx;MINI.gz=MINI.dismount.gz;MINI.dismount=null}
+  renderScene();
+}
+function furnSit(key,mode){
+  standUp();
+  const adj=adjOf(key);
+  const near=adj.some(([x,z])=>x===MINI.gx&&z===MINI.gz&&MINI.lv===0);
+  const go=()=>{
+    MINI.dismount={gx:MINI.gx,gz:MINI.gz};
+    MINI.pose=mode;MINI.seat=key;
+    const [sax,saz]=key.split(',').map(Number);
+    MINI.gx=sax;MINI.gz=saz;MINI.lv=0;MINI.h=0;   /* camera + bubbles target the seat */
+    renderScene();
+    toast(mode==='sit'?'앉았어요 — 잠깐 쉬어요':'누웠어요 — 오늘도 수고했어요');
+  };
+  if(near)go();else if(adj.length)moveTo(adj[0][0],adj[0][1],0,go);
+}
 function bookClick(key,ix){
-  const [gx,gz]=key.split(',').map(Number);
-  const adj=[[gx+1,gz],[gx,gz+1],[gx-1,gz],[gx,gz-1]].filter(([x,z])=>walkableAt(x,z,0));
+  standUp();
+  const adj=adjOf(key);
   const near=adj.some(([x,z])=>x===MINI.gx&&z===MINI.gz&&MINI.lv===0);
   const go=()=>animatePull(key,ix,()=>showVolUI(ix));
   if(near)go();else if(adj.length)moveTo(adj[0][0],adj[0][1],0,go);else go();
 }
 function closeVol(){document.getElementById('volopen').classList.remove('show');pullBack()}
+/* v0.14: the trophy shelf — 2 tiles wide, your last three completed boards on display */
 function pcTrophy(a){
-  let s=vox(a,.25,.25,0,.5,.5,.9,'#D8D2C4');
-  const b=TROPHIES[TROPHIES.length-1]||[];
-  b.forEach((n,i)=>{s+=vox(a,.28+(i%3)*.16,.28+((i/3)|0)*.16,.9,.13,.13,.06,byN(n).c)});
+  let s=vox(a,.08,.05,0,.74,1.9,.5,'#D8D2C4');
+  s+=vox(a,.05,.02,.5,.8,1.96,.06,shade('#D8D2C4',1.1));
+  TROPHIES.slice(-3).forEach((cells,ti)=>{
+    const c=off(a,.45,.4+ti*.6,.56);
+    const rot=(ti%2?5:-5), sz=24;
+    let card=`<g transform="rotate(${rot} ${c.x.toFixed(1)} ${c.y.toFixed(1)})">`;
+    card+=`<rect x="${(c.x-sz/2-2).toFixed(1)}" y="${(c.y-sz-4).toFixed(1)}" width="${sz+4}" height="${sz+4}" fill="#fff" stroke="rgba(28,25,20,.3)"/>`;
+    cells.forEach((n,i)=>{
+      card+=`<rect x="${(c.x-sz/2+(i%3)*(sz/3)).toFixed(1)}" y="${(c.y-sz-2+((i/3)|0)*(sz/3)).toFixed(1)}" width="${(sz/3-1).toFixed(1)}" height="${(sz/3-1).toFixed(1)}" fill="${byN(n).c}"/>`;
+    });
+    s+=card+'</g>';
+  });
   return s;
 }
 function pcRug(a,style){const c=style?'#7A8FB0':'#C9A9A0';
@@ -1132,26 +1210,30 @@ function pcLadder(a){const r='#8A5F3C';
   [0.3,0.8,1.3,1.8].forEach(h=>{s+=vox(a,.15,.06,h,.68,.06,.07,shade(r,.85))});return s}
 function pcPlat(a){return vox(a,.04,.04,0,.09,.09,1.8,'#8A7A5C')+vox(a,0,0,1.8,1,1,.2,'#C8B896')}
 const FURN_KIND={
-  bookcase:{label:'책장',draw:(a,st,key)=>pcBookcase(a,st||0,key),act:'shelf'},
-  bookcase2:{label:'책장 (밝은)',draw:(a,st,key)=>pcBookcase(a,2,key),act:'shelf'},
-  trophy:{label:'트로피 스탠드',draw:pcTrophy},
+  sofa:{label:'소파',draw:pcSofa,act:'sit',fp:[1,2]},
+  bed:{label:'침대',draw:pcBed,act:'lie',fp:[2,2]},
+  bookcase:{label:'책장',draw:(a,st,key)=>pcBookcase(a,st||0,key),act:'shelf',fp:[1,2]},
+  bookcase2:{label:'책장 (밝은)',draw:(a,st,key)=>pcBookcase(a,2,key),act:'shelf',fp:[1,2]},
+  trophy:{label:'트로피 선반',draw:pcTrophy,fp:[1,2]},
   rug:{label:'러그',draw:pcRug,flat:true},
   plant:{label:'화분',draw:pcPlant},
   lamp:{label:'조명',draw:pcLamp,act:'lamp'},
   table:{label:'테이블',draw:pcTable},
   cushion:{label:'쿠션',draw:pcCushion},
+  bookstack:{label:'책더미',draw:pcBookstack},
   radio:{label:'라디오',draw:pcRadio,act:'radio'},
   moon:{label:'달 조명 🌕',draw:pcMoon},
 };
-/* ---- room state: three cozy zones in a big world ---- */
+/* ---- room state: a game-level of four zones (v0.14) ---- */
 let FURN={
-  /* living, center */ '9,10':{kind:'rug'},'10,10':{kind:'table'},'10,11':{kind:'cushion'},'11,9':{kind:'radio'},'8,11':{kind:'lamp'},
-  /* reading corner, by the left wall */ '1,8':{kind:'bookcase'},'1,10':{kind:'bookcase2'},'1,12':{kind:'trophy'},'2,9':{kind:'cushion'},'2,12':{kind:'plant'},
-  /* loft corner */ '12,4':{kind:'moon'},'14,6':{kind:'plant'},'11,3':{kind:'rug'},
+  /* living */ '9,10':{kind:'rug'},'10,10':{kind:'table'},'8,10':{kind:'sofa'},'11,9':{kind:'radio'},'8,13':{kind:'lamp'},'11,12':{kind:'cushion'},
+  /* library */ '1,8':{kind:'bookcase'},'1,11':{kind:'bookcase2'},'1,14':{kind:'trophy'},'2,10':{kind:'bookstack'},'2,13':{kind:'plant'},
+  /* bedroom */ '15,1':{kind:'bed'},'15,3':{kind:'rug'},'17,2':{kind:'lamp'},'17,4':{kind:'plant'},
+  /* loft + scatter */ '12,4':{kind:'moon'},'14,6':{kind:'plant'},'11,3':{kind:'rug'},'17,12':{kind:'plant'},'5,16':{kind:'cushion'},'6,15':{kind:'bookstack'},
 };
 const PLAT=[[12,4],[13,4],[12,5],[13,5]];
 const LADDER={gx:13,gz:6,top:[13,5]};
-let MINI={gx:10,gz:12,h:0,lv:0,facing:'sw',frame:0};
+let MINI={gx:10,gz:13,h:0,lv:0,facing:'sw',frame:0,pose:'stand',seat:null,dismount:null};
 let MINI_CFG={skin:'#E8C9A8',hairStyle:'crop',hairColor:'#2A2118',top:'#C5533F',bottomStyle:'pants',bottom:'#3C4763',shoes:'#2A2118',acc:'none'};
 let lampOn=true,editMode=false,selKind='cushion',moveTimer=null;
 /* ---- the camera: lerps toward her, zoomable ---- */
@@ -1175,12 +1257,21 @@ function camTick(){
 }
 function zoomRoom(d){CAM.z=Math.min(1.8,Math.max(0.5,CAM.z*(d>0?1.25:0.8)));toast('🔍 '+Math.round(CAM.z*100)+'%')}
 const isPlat=(gx,gz)=>PLAT.some(p=>p[0]===gx&&p[1]===gz);
+/* v0.14 footprint system: furniture can span multiple tiles */
+function occupiedBy(gx,gz){
+  for(const key in FURN){
+    const [ax,az]=key.split(',').map(Number);
+    const fp=FURN_KIND[FURN[key].kind].fp||[1,1];
+    if(gx>=ax&&gx<ax+fp[0]&&gz>=az&&gz<az+fp[1])return {key,f:FURN[key]};
+  }
+  return null;
+}
 function walkableAt(gx,gz,lv){
   if(gx<0||gz<0||gx>=GW||gz>=GD)return false;
-  const f=FURN[gx+','+gz];
-  if(lv===2)return isPlat(gx,gz)&&!f;
+  const occ=occupiedBy(gx,gz);
+  if(lv===2)return isPlat(gx,gz)&&!occ;
   if(isPlat(gx,gz))return true;          /* the floor under the loft stays open */
-  return !f||!!FURN_KIND[f.kind].flat;
+  return !occ||!!FURN_KIND[occ.f.kind].flat;
 }
 function bfsPath(from,to){
   const K=n=>n.gx+','+n.gz+','+n.lv;
@@ -1263,15 +1354,22 @@ function renderScene(){
   Object.entries(FURN).forEach(([key,f])=>{
     const [gx,gz]=key.split(',').map(Number);
     const plat=isPlat(gx,gz);
-    const kind=FURN_KIND[f.kind];
+    const kind=FURN_KIND[f.kind],fp=kind.fp||[1,1];
     const str=`<g${kind.act?` data-act="${kind.act}"`:''} data-f="${key}">${kind.draw(P(gx,gz,plat?2:0),f.style,key)}</g>`;
     if(kind.flat)out+=str;
-    else items.push({k:(gx+gz)*100+(plat?20:0),str});
+    else items.push({k:((gx+fp[0]-1)+(gz+fp[1]-1))*100+(plat?20:0),str});
   });
   PLAT.forEach(([gx,gz])=>{items.push({k:(gx+gz)*100+17,str:`<g data-p="${gx},${gz}">${pcPlat(P(gx,gz,0))}</g>`})});
   items.push({k:(LADDER.gx+LADDER.gz)*100+16,str:`<g>${pcLadder(P(LADDER.gx,LADDER.gz,0))}</g>`});
-  const mfx=MINI.fx!==undefined?MINI.fx:MINI.gx, mfz=MINI.fz!==undefined?MINI.fz:MINI.gz;
-  items.push({k:(Math.round(mfx)+Math.round(mfz))*100+(MINI.lv===2?23:3),str:`<g data-act="mini">${voxMinimi(P(mfx,mfz,MINI.h+(MINI.hop||0)),MINI_CFG,MINI.facing,MINI.frame)}</g>`});
+  if(MINI.pose!=='stand'&&MINI.seat){
+    const [sax,saz]=MINI.seat.split(',').map(Number);
+    const sfp=FURN_KIND[(FURN[MINI.seat]||{kind:'sofa'}).kind].fp||[1,1];
+    const fig=MINI.pose==='sit'?voxSit(P(sax,saz,0),MINI_CFG):voxLie(P(sax,saz,0),MINI_CFG);
+    items.push({k:((sax+sfp[0]-1)+(saz+sfp[1]-1))*100+5,str:`<g data-act="mini">${fig}</g>`});
+  }else{
+    const mfx=MINI.fx!==undefined?MINI.fx:MINI.gx, mfz=MINI.fz!==undefined?MINI.fz:MINI.gz;
+    items.push({k:(Math.round(mfx)+Math.round(mfz))*100+(MINI.lv===2?23:3),str:`<g data-act="mini">${voxMinimi(P(mfx,mfz,MINI.h+(MINI.hop||0)),MINI_CFG,MINI.facing,MINI.frame)}</g>`});
+  }
   items.sort((a,b)=>a.k-b.k);
   svg.innerHTML=out+items.map(i=>i.str).join('');
 }
@@ -1327,6 +1425,35 @@ function voxMinimi(a,cfg,facing,frame){
   return s;
 }
 function voxPreview(cfg){return `<svg viewBox="0 0 120 120"><g transform="translate(60,94) scale(1.3)">${voxMinimi({x:0,y:0},cfg,'se',0)}</g></svg>`}
+/* v0.14 poses: she can sit on the sofa and tuck into bed */
+function voxSit(a,cfg){
+  const sk=cfg.skin,hc=cfg.hairColor,bt=cfg.bottom||'#3C4763',sh=cfg.shoes||'#2A2118';
+  let s='';
+  s+=vox(a,.62,.72,.44,.34,.2,.14,bt)+vox(a,.62,1.02,.44,.34,.2,.14,bt);        // thighs forward
+  s+=vox(a,.88,.74,.16,.14,.16,.28,bt)+vox(a,.88,1.04,.16,.14,.16,.28,bt);      // shins down
+  s+=vox(a,.9,.74,.05,.16,.17,.11,sh)+vox(a,.9,1.04,.05,.16,.17,.11,sh);        // shoes dangling
+  s+=vox(a,.42,.7,.58,.4,.56,.5,cfg.top);                                        // torso
+  s+=vox(a,.42,.6,.62,.12,.16,.36,cfg.top)+vox(a,.42,1.2,.62,.12,.16,.36,cfg.top); // arms rest
+  s+=vox(a,.46,.76,1.08,.36,.42,.44,sk);                                         // head
+  s+=vox(a,.44,.74,1.46,.4,.46,.14,hc);                                          // hair
+  const e1=off(a,.82,.86,1.3),e2=off(a,.82,1.04,1.3);
+  s+=`<circle cx="${e1.x.toFixed(1)}" cy="${e1.y.toFixed(1)}" r="1.6" fill="#1C1914"/><circle cx="${e2.x.toFixed(1)}" cy="${e2.y.toFixed(1)}" r="1.6" fill="#1C1914"/>`;
+  const m=off(a,.82,.95,1.22);
+  s+=`<path d="M ${(m.x-2.2).toFixed(1)} ${m.y.toFixed(1)} q 2.2 2 4.4 0" stroke="#1C1914" stroke-width="1" fill="none"/>`;
+  return s;
+}
+function voxLie(a,cfg){
+  const sk=cfg.skin,hc=cfg.hairColor;
+  let s='';
+  s+=vox(a,.52,.26,.68,.44,.42,.4,sk);        // head on the pillow
+  s+=vox(a,.48,.2,1.06,.52,.3,.12,hc);        // hair spread toward the headboard
+  s+=vox(a,.44,.64,.54,.6,.36,.2,cfg.top);    // shoulders above the blanket
+  const e1=off(a,.62,.42,1.08),e2=off(a,.86,.42,1.08);
+  s+=`<circle cx="${e1.x.toFixed(1)}" cy="${e1.y.toFixed(1)}" r="1.7" fill="#1C1914"/><circle cx="${e2.x.toFixed(1)}" cy="${e2.y.toFixed(1)}" r="1.7" fill="#1C1914"/>`;
+  const m=off(a,.74,.52,1.08);
+  s+=`<path d="M ${(m.x-2.2).toFixed(1)} ${m.y.toFixed(1)} q 2.2 2 4.4 0" stroke="#1C1914" stroke-width="1" fill="none"/>`;
+  return s;   /* eyes to the ceiling, smiling — 천장 보고 웃는 중 */
+}
 /* ---- interactions ---- */
 function toggleEdit(){
   editMode=!editMode;
@@ -1341,15 +1468,25 @@ function toggleEdit(){
   }
 }
 function refreshTray(){document.querySelectorAll('.furnchip').forEach(c=>c.classList.toggle('on',c.dataset.k===selKind))}
-function thumb(k){return `<svg viewBox="0 0 64 64"><g transform="translate(32,42) scale(.42)">${FURN_KIND[k].draw({x:0,y:0},1)}</g></svg>`}
-function placeAt(gx,gz){
-  const key=gx+','+gz;
-  if(FURN[key])return false;
-  if(gx===LADDER.gx&&gz===LADDER.gz)return false;
-  if(MINI.gx===gx&&MINI.gz===gz&&(MINI.lv===2)===isPlat(gx,gz))return false;
-  FURN[key]={kind:selKind};renderScene();return true;
+function thumb(k){
+  const fp=FURN_KIND[k].fp||[1,1];
+  const big=fp[0]+fp[1]>2;
+  return `<svg viewBox="0 0 64 64"><g transform="translate(32,${big?48:42}) scale(${big?.26:.42})">${FURN_KIND[k].draw({x:0,y:0},1,'thumb')}</g></svg>`;
 }
-function removeAt(key){delete FURN[key];renderScene()}
+function placeAt(gx,gz){
+  const fp=FURN_KIND[selKind].fp||[1,1];
+  const anchorPlat=isPlat(gx,gz);
+  for(let dx=0;dx<fp[0];dx++)for(let dz=0;dz<fp[1];dz++){
+    const cx=gx+dx,cz=gz+dz;
+    if(cx>=GW||cz>=GD)return false;
+    if(occupiedBy(cx,cz))return false;
+    if(cx===LADDER.gx&&cz===LADDER.gz)return false;
+    if(isPlat(cx,cz)!==anchorPlat)return false;             /* no half-on-loft furniture */
+    if(MINI.pose==='stand'&&MINI.gx===cx&&MINI.gz===cz&&(MINI.lv===2)===anchorPlat)return false;
+  }
+  FURN[gx+','+gz]={kind:selKind};renderScene();return true;
+}
+function removeAt(key){if(MINI.seat===key)standUp();delete FURN[key];renderScene()}
 const QUOTES=['오늘 뭘 담아볼까?','비 오면 №386 하러 가자','서클에 자랑해도 돼?','달 뜨면 알려줘 🌕'];
 function tapMini(){
   const c=worldToCss(P(MINI.gx,MINI.gz,MINI.h));   /* camera-aware: bubbles land on her at any zoom */
@@ -1465,8 +1602,9 @@ document.addEventListener('DOMContentLoaded',()=>{
     if(g.dataset.act==='radio'){cycleBGM();return}
     if(g.dataset.act==='lamp'){tapLamp();return}
     if(g.dataset.act==='shelf'){bookClick(g.dataset.f,0);return}
-    if(g.dataset.g){const [gx,gz]=g.dataset.g.split(',').map(Number);moveTo(gx,gz,0);return}
-    if(g.dataset.p){const [gx,gz]=g.dataset.p.split(',').map(Number);moveTo(gx,gz,2);return}
+    if(g.dataset.act==='sit'||g.dataset.act==='lie'){furnSit(g.dataset.f,g.dataset.act);return}
+    if(g.dataset.g){standUp();const [gx,gz]=g.dataset.g.split(',').map(Number);moveTo(gx,gz,0);return}
+    if(g.dataset.p){standUp();const [gx,gz]=g.dataset.p.split(',').map(Number);moveTo(gx,gz,2);return}
   });
 });
 function renderTimeline(){

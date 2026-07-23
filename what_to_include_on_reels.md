@@ -66,6 +66,17 @@
 - [ ] Boards → 미리보기 minting vote → vote → try voting twice (the polite refusal is charming)
 - [ ] Closing line: "동시성은 외로움의 반대말" / "everyone's moon, your serial number"
 
+## v0.14 — room betterment (`versions/kept_v0.14_room_betterment.html`)
+**Reel:** "이제 집이라고 불러도 될 것 같다"
+- [ ] Zoom-out tour of the four zones: living → library → bedroom → loft (one slow camera drift)
+- [ ] Library close-up: the big case, spines with READABLE titles — read one out loud ("비 오는 날…")
+- [ ] Pull a book from the big shelf (the ritual, now with titles)
+- [ ] Trophy shelf: three framed boards tilting — "완성한 보드는 여기 걸린다"
+- [ ] **Sofa**: click → she walks → sits, legs dangling → hold 3 seconds of her just sitting there
+- [ ] **Bed**: click → she lies down, tucked in, eyes up, smiling → the toast "오늘도 수고했어요" → END CARD on this frame
+- [ ] 배치 mode with big furniture: try to place the bed overlapping the sofa (politely refuses), place it somewhere new
+- [ ] Recap open: sheet fades, player rises, buttons follow — point at the stagger ("모든 시트가 숨을 쉰다")
+
 ## v0.13 — the black books (`versions/kept_v0.13_oklch_fan.html`)
 **Reel:** "검은 책의 범인" — the best debugging story of the series
 - [ ] Open v0.12: all books black. Zoom in slowly. "왜 다 검은색이지?"
