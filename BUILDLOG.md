@@ -6,6 +6,17 @@ Format per entry: date · version · what happened · **reel-ability** rating (�
 
 ---
 
+## 2026-07-23 · v0.10 — the voxel 미니룸 + catalog layers (`versions/kept_v0.10_voxel_room.html`)
+
+- **BUG #7 — furniture floating over the UI (found by Jaywon).** 🎬🎬 In v0.9, opening 꾸미기 left some furniture drawn ON TOP of the sheet. Cause: my depth trick set `z-index = y` on furniture (values up to ~310) while overlays sit at z 80–90 — the room's children were competing in the *app's* stacking context. Two-part fix: `isolation: isolate` on the room container (its own stacking universe), and better — the rebuild renders the entire room as **one SVG with painter's-algorithm sorting**, where z-index doesn't exist at all. On-camera line: "한 장의 그림 안에서는 z-index 전쟁이 없다."
+- **The room is voxel now** — the 싸이월드/아이러브커피/CoC viewpoint Jaywon specced: 2:1 dimetric 7×7 grid, every object built from three-face voxel cubes, tile-hop walking via BFS pathfinding (she routes *around* the table), four facings with eyes only toward the camera (walking away shows the back of her hair). 🎬🎬
+- **Heights + the ladder.** A loft platform stands at height 2; tap it and she walks to the ladder, climbs, and arrives upstairs — the async test literally proves the path: (4,5) → around furniture → ladder base (6,2) → level 2 → (6,0). The moon lamp lives up there. 🎬🎬🎬 (film the climb in silence)
+- **Everything is furniture now, including the shelves**: bookcases (3 woods — and the books on them ARE your volumes, tap to open), trophy stands whose top face renders your latest completed board in 9 voxel chips, rug/plant/lamp/table/cushion/radio/moon-lamp. Edit mode: tray with voxel thumbnails, tap floor to place (with rules: not on the ladder, not on occupied cells, not under her feet), tap furniture to pick up.
+- **Affection pass**: the window shows tonight's moon and stars · **your latest keep hangs framed on the wall and updates as you keep** · the lamp toggles warm light pools · tap her → a heart floats up and she speaks ("오늘 뭘 담아볼까?") · the radio still plays synthesized rain. The room remembers you now.
+- **Voxel minimi creator**: same 꾸미기 sheet, now driving voxel layers — 4 skins × 4 hair styles × 4 hair colors × 5 tops (earned/event labels intact) × glasses/cap.
+- **Catalog layers (Jaywon's structural catch)**: the catalog tab now leads with **나만의 순간 (solo)** → **서클의 순간** → **공식 도감** — the self-diary and setlog layers are finally *visible*, not buried. Per-entry promotion: 서클로 올리기 (instant), 공개 제안하기 (enters clustering→vote, shows 공개 심사 중), never demoted. Two seeded customs demo it on load: 엄마의 김치전 (solo), 새벽 라면 산책 (circle).
+- All headless: projection math, walkability, BFS-around-furniture, ladder-to-loft async walk, 49-tile scene integrity, facing-aware eyes, place/remove rules, thumbnails, section ordering, promotion chain, scoped minting, retro-mint compatibility. **Visual pass pending Jaywon's return** — logged honestly: nobody has *seen* this room yet; the tests say it stands, the eyes will say if it charms.
+
 ## 2026-07-23 · v0.9 — the room becomes a place (`versions/kept_v0.9_room25d.html`)
 
 - **Ground-plane movement**: tap anywhere on the floor and she walks there — x *and* depth. She shrinks toward the back wall (0.72×) and grows toward the front (1.17×), passing behind and in front of furniture via depth stacking. The entire "2.5D" trick is three lines, marked TEACH in the source: feet-anchored translate, scale-by-depth, `z-index = y`. 🎬🎬 (film: tap far corner → she walks *into* the room getting smaller; tap front → she walks at the camera)

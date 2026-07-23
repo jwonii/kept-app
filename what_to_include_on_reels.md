@@ -66,6 +66,18 @@
 - [ ] Boards → 미리보기 minting vote → vote → try voting twice (the polite refusal is charming)
 - [ ] Closing line: "동시성은 외로움의 반대말" / "everyone's moon, your serial number"
 
+## v0.10 — the voxel 미니룸 (`versions/kept_v0.10_voxel_room.html`)
+**Reel:** "내 방이 생겼다" (this is the flagship room reel — film v0.9 as the "before")
+- [ ] Cold open: v0.9's flat room → hard cut → the voxel room. Same app, one night apart
+- [ ] Tap the far tile: she hops tile-by-tile AROUND the table (point at the pathfinding)
+- [ ] **The ladder**: tap the loft → she walks, climbs, arrives upstairs by the moon lamp. Silence, then "사다리도 타요"
+- [ ] Tap her → heart + "오늘 뭘 담아볼까?" speech bubble
+- [ ] Tap the wall frame: "마지막으로 담은 순간이 벽에 걸려요" — keep something new, come back, the frame changed
+- [ ] 배치 mode: pick up the bookcase → the books go with it (they're your volumes) → place it somewhere new
+- [ ] Trophy stand close-up: the top face is literally your last completed board in 9 voxel chips
+- [ ] BUG #7 beat: v0.9 furniture floating over the 꾸미기 sheet (Jaywon found it) → the isolation/one-SVG fix → "한 장의 그림 안에서는 z-index 전쟁이 없다"
+- [ ] Catalog reel (separate short): the three sections scrolling — 나만 → 서클 → 공식 도감 → promote 김치전 to the circle → 공개 제안 → "공개 심사 중"
+
 ## v0.9 — the room becomes a place (`versions/kept_v0.9_room25d.html`)
 **Reel:** "미니미가 드디어 나를 닮았다"
 - [ ] Cold open on the old 1D walk (v0.5 file) → cut to v0.9: tap the BACK corner — she walks into the room, shrinking. Tap front — she walks at the camera

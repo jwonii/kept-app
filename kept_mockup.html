@@ -166,38 +166,26 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:99;op
 .th .r{display:flex;align-items:center;gap:9px;font-size:11.5px;color:var(--ink-soft);margin-bottom:7px}
 .th .bar{flex:1;height:5px;border-radius:5px;background:var(--paper);border:1px solid var(--line);overflow:hidden}
 .th .bar i{display:block;height:100%;background:var(--ink)}
-/* ---------- Room ---------- */
-.roomwrap{margin-top:14px;border-radius:14px;overflow:hidden;box-shadow:var(--lift);background:var(--card)}
-.room{position:relative;height:330px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;cursor:pointer}
-.room::-webkit-scrollbar{display:none}
-.roominner{position:relative;width:560px;height:100%;
-  background:linear-gradient(color-mix(in oklab,var(--card) 88%,var(--gold)) 0 72%, color-mix(in oklab,var(--paper) 70%,#B49B72) 72% 100%)}
-.ledge{position:absolute;left:24px;top:36px;display:flex;gap:14px;align-items:flex-end}
-.mini9{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;width:52px;padding:4px;background:#fff;box-shadow:0 2px 8px rgba(28,25,20,.22);rotate:-2deg}
-.mini9 i{aspect-ratio:1;border-radius:1.5px}
-.cert{width:56px;background:#fff;padding:4px 4px 8px;box-shadow:0 2px 8px rgba(28,25,20,.22);rotate:2.5deg;font-size:6.5px;font-weight:700;color:#6b6257;text-align:center}
-.cert .cb{height:30px;margin-bottom:3px}
-.lamp{font-size:26px;filter:drop-shadow(0 0 8px rgba(245,200,113,.8))}
-.shelfzone{position:absolute;left:24px;right:180px;top:118px}
-.shelfbar{height:7px;background:color-mix(in oklab,var(--ink) 55%,var(--paper));border-radius:2px;box-shadow:0 3px 6px rgba(28,25,20,.25)}
-.vols{display:flex;align-items:flex-end;gap:5px;padding:0 8px;transform:translateY(2px)}
-.vol{border-radius:3px 3px 0 0;cursor:pointer;position:relative;display:flex;align-items:flex-end;justify-content:center;
-  transition:transform .45s cubic-bezier(.2,.85,.3,1);box-shadow:inset -2px 0 4px rgba(0,0,0,.15)}
-.vol span{writing-mode:vertical-rl;font-size:9px;font-weight:800;color:rgba(20,17,12,.85);padding:6px 0;letter-spacing:.02em}
-.vol:hover{transform:translateY(-10px)}   /* TEACH: the shelf-pull tease. full pull happens on tap */
-.radio{position:absolute;right:36px;top:150px;font-size:30px;cursor:pointer;rotate:-3deg}
-.radio small{display:block;font-size:8.5px;font-weight:800;color:var(--ink-soft);text-align:center;letter-spacing:.06em}
-/* v0.9: ground-plane movement. (x,y) anchors the FEET; depth = y drives scale + stacking.
-   TEACH: the entire "2.5D" is three lines — translate anchor, scale-by-depth, z-index:y */
-.minimi{position:absolute;left:300px;top:280px;width:44px;transform:translate(-50%,-100%);
-  transition:left 1.1s cubic-bezier(.35,.1,.3,1),top 1.1s cubic-bezier(.35,.1,.3,1)}
-.mscale{transform-origin:50% 100%;transition:transform 1.1s cubic-bezier(.35,.1,.3,1)} /* scale eases with the walk — she grows as she approaches */
-.minimi svg{width:100%;display:block;animation:breathe 3.2s ease-in-out infinite;transform-origin:50% 100%}
-@keyframes breathe{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.025)}}
-.minimi.flip svg{scale:-1 1}
-.furn{position:absolute;transform:translate(-50%,-100%);cursor:default}
-.furn svg{display:block}
-.room.editing .furn{cursor:pointer;outline:1.5px dashed var(--gold);outline-offset:2px;border-radius:6px}
+/* ---------- Room (v0.10: the voxel 미니룸) ---------- */
+/* TEACH: isolation:isolate = the fix for BUG #7. The room is its own stacking
+   universe now — nothing inside can ever float above the app's sheets again. */
+.roomwrap{margin-top:14px;border-radius:14px;overflow:hidden;box-shadow:var(--lift);background:var(--card);isolation:isolate}
+.isoroom{position:relative;height:372px;overflow:auto;scrollbar-width:none;cursor:pointer;
+  background:linear-gradient(color-mix(in oklab,var(--card) 92%,var(--gold)), var(--card))}
+.isoroom::-webkit-scrollbar{display:none}
+#scene{width:580px;height:372px;display:block}
+.isoroom.editing{cursor:copy}
+.bubble{position:absolute;transform:translate(-50%,-100%);background:#fff;color:#1C1914;font-size:11px;font-weight:700;
+  padding:7px 11px;border-radius:11px;border:1px solid rgba(28,25,20,.25);box-shadow:0 4px 12px rgba(28,25,20,.18);
+  opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap;z-index:3}
+.bubble.show{opacity:1}
+.bubble::after{content:"";position:absolute;left:50%;bottom:-5px;transform:translateX(-50%);border:5px solid transparent;border-top-color:#fff;border-bottom:0}
+.heart{position:absolute;font-size:15px;pointer-events:none;z-index:3;animation:heartup 1s ease-out forwards}
+@keyframes heartup{0%{opacity:0;transform:translate(-50%,0) scale(.6)}20%{opacity:1}100%{opacity:0;transform:translate(-50%,-46px) scale(1.15)}}
+.volchips{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;padding:0 0 4px}
+.catsec{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-faint);margin:12px 4px 0}
+.promo{display:flex;gap:8px;margin-top:10px}
+.promo .btn{padding:11px;font-size:13px}
 .tray{display:none;gap:7px;padding:9px 14px;overflow-x:auto;scrollbar-width:none;border-top:1px solid var(--line)}
 .tray.show{display:flex}
 .furnchip{flex:none;width:52px;height:52px;border:1px solid var(--line);border-radius:10px;background:var(--paper);
@@ -217,13 +205,6 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:99;op
 .dresspreview{width:96px;margin:0 auto 14px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 22px}
 .dresspreview svg{width:100%;display:block}
 .dresslabel{font-size:10px;color:var(--ink-faint);text-align:center;margin-top:-6px;padding-bottom:6px}
-/* v0.5: leg swing while walking. transform-box:fill-box is the secret — without it SVG rects rotate around the canvas origin */
-.mm-leg{transform-box:fill-box;transform-origin:50% 8%}
-.minimi.walking .mm-l{animation:stepL .3s linear infinite}
-.minimi.walking .mm-r{animation:stepR .3s linear infinite}
-@keyframes stepL{0%,100%{transform:rotate(9deg)}50%{transform:rotate(-9deg)}}
-@keyframes stepR{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(9deg)}}
-.outfit{cursor:pointer;user-select:none}
 /* v0.6: event night */
 .live-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--gold);margin-right:6px;animation:pulse 1.6s ease-in-out infinite}
 @keyframes pulse{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(217,161,59,.5)}50%{opacity:.6;box-shadow:0 0 0 6px rgba(217,161,59,0)}}
@@ -420,6 +401,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:99;op
     <div class="hero" id="dhero"></div>
     <div class="dbody">
       <button class="btn" id="dcta">Keep this moment</button>
+      <div id="dpromote"></div>
       <div class="sec"><b id="dwall-title">The wall</b><span>모두의 순간</span></div>
       <div class="wall2" id="dwall"></div>
       <div id="dmine-wrap"><div class="sec"><b>Your keeps</b></div><div class="strip" id="dmine"></div></div>
@@ -478,24 +460,12 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:99;op
     </div>
     <div class="pad">
       <div class="roomwrap">
-        <div class="room" id="room">
-          <div class="roominner" id="roominner">
-            <div class="ledge">
-              <div id="trophies" style="display:flex;gap:14px;align-items:flex-end"></div>
-              <div class="cert"><div class="cb" id="certart"></div>Keeper №482<br>Harvest Moon</div>
-              <div class="lamp" title="event object — moon board contributors only">🌕</div>
-            </div>
-            <div class="shelfzone">
-              <div class="vols" id="vols"></div>
-              <div class="shelfbar"></div>
-            </div>
-            <div class="radio" onclick="event.stopPropagation();cycleBGM()">📻<small id="bgm">빗소리</small></div>
-            <div id="furniture"></div>
-            <div class="minimi" id="minimi"><div class="mscale" id="mscale"></div></div>
-          </div>
+        <div class="isoroom" id="isoroom">
+          <svg id="scene" viewBox="0 0 580 372" xmlns="http://www.w3.org/2000/svg"></svg>
+          <div class="bubble" id="bubble"></div>
         </div>
         <div class="roomcap">
-          <span>tap floor → walk · spine → volume</span>
+          <span>바닥 탭 → 걷기 · 책장 탭 → 볼륨 · <span id="bgm">📻 off</span></span>
           <span style="display:flex;gap:14px">
             <span class="roombtn" onclick="openDress()">👕 꾸미기</span>
             <span class="roombtn" id="editbtn" onclick="toggleEdit()">🪑 배치</span>
@@ -532,6 +502,10 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:99;op
       <div class="h-big" style="font-size:22px">№___ <span class="kr">나만의 순간</span></div>
       <p class="subnote" style="font-size:12.5px;color:var(--ink-soft);margin:4px 0 14px">Mint it for your solo index or circle — always allowed. It goes public only if many people mint the same feeling.</p>
       <div class="chips" style="padding:0 0 10px" id="newfams"></div>
+      <div class="audrow" id="newscope" style="grid-template-columns:1fr 1fr;margin:0 0 10px">
+        <div class="aud" data-s="solo"><b>나만</b><small>self-diary</small></div>
+        <div class="aud on" data-s="circle"><b>서클</b><small>등산 안 가는 모임</small></div>
+      </div>
       <div class="search" style="margin:0 0 8px"><input id="newphrase" placeholder="Name the moment… 순간을 이름 지어 주세요" oninput="suggestNew()"></div>
       <div id="newsugg"></div>
       <button class="btn ink" id="mintbtn" style="margin-top:10px" onclick="mintNew()">Mint for my circle · №___</button>
@@ -620,6 +594,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:99;op
   <div class="volopen" id="volopen" onclick="this.classList.remove('show')">
     <div class="title" id="voltitle"></div>
     <div class="sub" id="volsub"></div>
+    <div class="volchips" id="volchips"></div>
     <div class="fan" id="volfan"></div>
     <span class="chip">later: “print this volume” → photo book</span>
   </div>
@@ -724,7 +699,11 @@ const byN=n=>ITEMS.find(i=>i.n===n);
 /* v0.8: display number — customs show a blank slot until minted */
 const D=it=>it.mintedAs||(it.custom?'___':it.n);
 const FAM_ART={sky:'stars',love:'gift',sense:'rain',food:'coffee',season:'leaves',quiet:'window',first:'road',magic:'clouds'};
-let CUSTOM_SEQ=9000,newFam='sense';
+let CUSTOM_SEQ=9010,newFam='sense',newScope='circle';
+/* v0.10: seeded customs so the solo/circle catalog layers demo on first load */
+[{n:9001,en:'Mom frying kimchi-jeon.',kr:'엄마가 부치는 김치전 냄새.',f:'food',scope:'solo'},
+ {n:9002,en:'Post-ramyeon midnight walk.',kr:'새벽 라면 먹고 걷기.',f:'quiet',scope:'circle'}]
+ .forEach(s=>{ITEMS.push({...s,rar:'c',keep:0,art:FAM_ART[s.f],custom:true,mine:false,c:colorOf(s.n,s.f)})});
 /* similarity for "did you mean" — lexical tier-0 stand-in; real app embeds (see concept §2) */
 const STOP=new Set(['the','and','for','with','when','that','this','its','are','was','you','your']);
 function simScore(q,it){
@@ -741,7 +720,11 @@ function simScore(q,it){
   return s;
 }
 function openNew(){
-  newFam='sense';
+  newFam='sense';newScope='circle';
+  document.querySelectorAll('#newscope .aud').forEach(a=>{
+    a.classList.toggle('on',a.dataset.s==='circle');
+    a.onclick=()=>{newScope=a.dataset.s;document.querySelectorAll('#newscope .aud').forEach(b=>b.classList.toggle('on',b===a))};
+  });
   document.getElementById('newfams').innerHTML=Object.entries(FAM).map(([k,f])=>
     `<span class="chip ${k===newFam?'on':''}" onclick="newFam='${k}';openNewFams()">${f.name}</span>`).join('');
   document.getElementById('newphrase').value='';
@@ -768,13 +751,20 @@ function mintNew(){
   const q=document.getElementById('newphrase').value.trim();
   if(!q){toast('이름을 지어 주세요 — name it first');return}
   const n=++CUSTOM_SEQ;
-  const item={n,en:q,kr:'',f:newFam,rar:'c',keep:0,art:FAM_ART[newFam],custom:true,mine:false};
+  const item={n,en:q,kr:'',f:newFam,rar:'c',keep:0,art:FAM_ART[newFam],custom:true,mine:false,scope:newScope};
   item.c=colorOf(n,newFam);
   ITEMS.push(item);
   document.getElementById('newov').classList.remove('show');
   renderCat();
-  toast('№___ minted for your circle — keep it anytime');
+  toast(newScope==='solo'?'№___ minted — 나만의 순간':'№___ minted for your circle');
   openDetail(n);
+}
+/* v0.10: layer promotion — solo → circle → public submission. never demoted silently. */
+function promoteCustom(n,target){
+  const it=byN(n);if(!it||!it.custom||it.mintedAs)return;
+  if(target==='circle'&&it.scope==='solo'){it.scope='circle';toast('서클로 올렸어요 — 등산 안 가는 모임이 볼 수 있어요')}
+  else if(target==='public'&&!it.submitted){it.submitted=true;toast('공개 제안 접수 — 비슷한 순간이 모이면 투표에 올라가요')}
+  renderCat();openDetail(n);
 }
 /* retro-mint demo: the payoff notification */
 let NEXT_OFFICIAL=601;
@@ -883,12 +873,22 @@ function renderChips(){
 function renderCat(){
   const q=(document.getElementById('q').value||'').toLowerCase();
   const list=ITEMS.filter(i=>(state.fam==='all'||i.f===state.fam)&&(!q||i.en.toLowerCase().includes(q)||i.kr.includes(q)||String(i.n).includes(q)));
-  document.getElementById('catlist').innerHTML=list.length?list.map(i=>`
+  const row=i=>`
     <div class="crow" onclick="openDetail(${i.n})">
       <div class="num" style="background:${i.c}">${D(i)}</div>
-      <div class="tx"><b>${i.en}</b><i>${i.kr||'나만의 순간'}</i><span>${i.custom&&!i.mintedAs?'circle only · unnumbered':FAM[i.f].name+' · '+i.keep+' moments'}</span>${i.feas?`<div class="feas">◉ ${i.feas}</div>`:''}</div>
+      <div class="tx"><b>${i.en}</b><i>${i.kr||'나만의 순간'}</i><span>${i.custom&&!i.mintedAs?({solo:'나만 · unnumbered',circle:'서클 · unnumbered'})[i.scope||'circle']+(i.submitted?' · 공개 심사 중':''):FAM[i.f].name+' · '+i.keep+' moments'}</span>${i.feas?`<div class="feas">◉ ${i.feas}</div>`:''}</div>
       <div class="right"><div class="rar">${i.custom&&!i.mintedAs?'№?':RAR[i.rar]}</div>${i.mine?'<div class="kept">✓</div>':''}</div>
-    </div>`).join('')
+    </div>`;
+  /* v0.10: the three layers ARE the catalog — personal first */
+  const solos=list.filter(i=>i.custom&&!i.mintedAs&&i.scope==='solo');
+  const circles=list.filter(i=>i.custom&&!i.mintedAs&&i.scope!=='solo');
+  const offs=list.filter(i=>!i.custom||i.mintedAs);
+  let out='';
+  if(solos.length)out+=`<div class="catsec">나만의 순간 · solo</div>`+solos.map(row).join('');
+  if(circles.length)out+=`<div class="catsec">서클의 순간 · 등산 안 가는 모임</div>`+circles.map(row).join('');
+  if((solos.length||circles.length)&&offs.length)out+=`<div class="catsec">공식 도감 · the catalog</div>`;
+  out+=offs.map(row).join('');
+  document.getElementById('catlist').innerHTML=list.length?out
     :`<div class="empty">${doodleEmpty()}<b>그 № 는 아직 없어요</b><span>No entry matches — maybe it's waiting to be minted. Suggest it.</span></div>`;
 }
 /* ============================ detail ============================ */
@@ -906,10 +906,16 @@ function openDetail(n){
   document.getElementById('dmine').innerHTML=mine.map(k=>
     `<div class="print"><div class="ph">${art(it.art,k.v)}</div><div class="cap"><span class="lay">${({me:'나만',circle:'서클',pool:'모두'})[k.aud]}</span>${k.date}</div></div>`).join('');
   if(it.custom&&!it.mintedAs){
+    const solo=it.scope==='solo';
+    document.getElementById('dpromote').innerHTML=`<div class="promo">`+
+      (solo?`<button class="btn ghost" onclick="promoteCustom(${it.n},'circle')">서클로 올리기 ↑</button>`:'')+
+      (it.submitted?`<button class="btn ghost" disabled style="opacity:.55">공개 심사 중 · clustering → vote</button>`
+                   :`<button class="btn ghost" onclick="promoteCustom(${it.n},'public')">공개 제안하기 ↑↑</button>`)+`</div>`;
     document.getElementById('dwall-title').textContent='The wall';
-    document.getElementById('dwall').innerHTML=`<div class="empty" style="grid-column:1/-1">${doodleEmpty()}<b>공개 벽이 없어요</b><span>Unnumbered moments stay in your circle — they get a wall when they get a number.</span></div>`;
+    document.getElementById('dwall').innerHTML=`<div class="empty" style="grid-column:1/-1">${doodleEmpty()}<b>${solo?'나만 보는 순간이에요':'공개 벽이 없어요'}</b><span>${solo?'서클로 올리면 함께 볼 수 있어요 — never demoted silently.':'Unnumbered moments stay in your circle — they get a wall when they get a number.'}</span></div>`;
     document.getElementById('dfoot').innerHTML=`▶ <span style="cursor:pointer;font-weight:700;color:var(--gold)" onclick="mintDemo(${it.n})">demo: 213 others minted something like this</span>`;
   }else{
+    document.getElementById('dpromote').innerHTML='';
     document.getElementById('dwall-title').textContent='The wall · '+it.keep+' moments';
     document.getElementById('dfoot').textContent='First names only · “felt this” has no counter · report hides instantly';
     document.getElementById('dwall').innerHTML=['Mina · Seoul','Dana · Portland','Jae','Noor · Kyoto'].map((nm,ix)=>
@@ -1015,36 +1021,151 @@ const VOLUMES=[
   {t:'Moon diary',n:5,c:'oklch(0.63 0.11 272)'},
   {t:'비 오는 날',n:3,c:'oklch(0.64 0.06 290)'},
 ];
-function renderRoom(){
-  document.getElementById('vols').innerHTML=VOLUMES.map((v,i)=>
-    `<div class="vol" style="background:${v.c};width:${18+v.n*2.2}px;height:${58+v.n*3}px" onclick="event.stopPropagation();openVol(${i})"><span>${v.t}</span></div>`).join('');
-  document.getElementById('trophies').innerHTML=TROPHIES.slice(-2).map((cells,ti)=>
-    `<div class="mini9" style="rotate:${ti%2?2:-2}deg" title="completed board">${cells.map(n=>`<i style="background:${byN(n).c}"></i>`).join('')}</div>`).join('')
-    +(TROPHIES.length>2?`<span style="font-size:10px;font-weight:800;color:var(--ink-faint)">+${TROPHIES.length-2}</span>`:'');
-  document.getElementById('certart').innerHTML=art('moon',5);
-  renderTimeline();
+function renderRoom(){renderScene();renderTimeline()}
+/* ============================ v0.10: the voxel 미니룸 ============================ */
+/* 싸이월드/아이러브커피/CoC viewpoint: 2:1 dimetric grid. ONE svg, painter's algorithm.
+   TEACH: P() is the whole projection — screenX=(gx-gz), screenY=(gx+gz), minus height. */
+const ISO={tw:52,th:26,zh:20};
+const GW=7,GD=7,ORG={x:290,y:96};
+const P=(gx,gz,h=0)=>({x:ORG.x+(gx-gz)*ISO.tw/2,y:ORG.y+(gx+gz)*ISO.th/2-h*ISO.zh});
+function shade(hex,f){const n=parseInt(hex.slice(1),16);const m=c=>Math.round(((n>>c)&255)*f);return `rgb(${m(16)},${m(8)},${m(0)})`}
+const off=(a,fx,fz,fh)=>({x:a.x+(fx-fz)*ISO.tw/2,y:a.y+(fx+fz)*ISO.th/2-fh*ISO.zh});
+function pg(pts,fill,attrs){return `<polygon points="${pts.map(p=>p.x.toFixed(1)+','+p.y.toFixed(1)).join(' ')}" fill="${fill}"${attrs||''}/>`}
+/* one voxel = three faces. anchor a = back corner at base height. */
+function vox(a,fx,fz,fh,sx,sz,sh,color){
+  const t=[off(a,fx,fz,fh+sh),off(a,fx+sx,fz,fh+sh),off(a,fx+sx,fz+sz,fh+sh),off(a,fx,fz+sz,fh+sh)];
+  const hp=sh*ISO.zh,dn=p=>({x:p.x,y:p.y+hp});
+  return pg(t,shade(color,1))+pg([t[1],t[2],dn(t[2]),dn(t[1])],shade(color,.68))+pg([t[2],t[3],dn(t[3]),dn(t[2])],shade(color,.5));
 }
-function openVol(i){
-  /* v0.5: she walks to the shelf first, then the volume comes down */
-  walkTo(44+i*36,185,()=>reallyOpenVol(i));
+/* ---- furniture pieces (draw at anchor) ---- */
+const WOODS=['#B98A5E','#8A5F3C','#E8E2D4'];
+function pcBookcase(a,style){
+  const w=WOODS[style||0];
+  let s=vox(a,.05,.1,0,.18,.8,2.4,w);
+  [0.05,0.85,1.65].forEach(h=>{s+=vox(a,.2,.1,h,.5,.8,.1,shade(w,.9))});
+  VOLUMES.slice(0,4).forEach((v,i)=>{s+=vox(a,.26,.14+i*.17,1.75,.34,.13,.42+Math.min(v.n,10)*.02,v.c)});
+  VOLUMES.slice(0,3).forEach((v,i)=>{s+=vox(a,.28,.18+i*.2,.95,.3,.12,.46,shade(v.c,.82))});
+  return s;
 }
-function reallyOpenVol(i){
-  const v=VOLUMES[i];
-  document.getElementById('voltitle').textContent=v.t;
-  document.getElementById('volsub').textContent=`${v.n} moments · curated by you`;
-  const ks=keeps.slice(0,3);
-  document.getElementById('volfan').innerHTML=ks.map((k,ix)=>{
-    const it=byN(k.n);
-    return `<div class="print" style="rotate:${(ix-1)*7}deg;z-index:${ix};top:${16+ix*8}px">
-      <div class="ph">${art(it.art,k.v)}</div><div class="bandmini" style="background:${it.c}">${it.n}. ${it.en}</div></div>`}).join('');
-  document.getElementById('volopen').classList.add('show');
+function pcTrophy(a){
+  let s=vox(a,.25,.25,0,.5,.5,.9,'#D8D2C4');
+  const b=TROPHIES[TROPHIES.length-1]||[];
+  b.forEach((n,i)=>{s+=vox(a,.28+(i%3)*.16,.28+((i/3)|0)*.16,.9,.13,.13,.06,byN(n).c)});
+  return s;
 }
-/* ============================ v0.9: the 2.5D room ============================ */
-/* floor plane: y 160 (back, small) → 310 (front, big). depth drives scale + stacking. */
-const FLOOR={y0:160,y1:310,x0:14,x1:506};
-const depthScale=y=>0.72+((y-FLOOR.y0)/(FLOOR.y1-FLOOR.y0))*0.45;
-let MINI={x:300,y:280},walkTimer=null;
+function pcRug(a,style){const c=style?'#7A8FB0':'#C9A9A0';
+  return pg([off(a,.06,.06,.02),off(a,.94,.06,.02),off(a,.94,.94,.02),off(a,.06,.94,.02)],shade(c,.96))
+        +pg([off(a,.2,.2,.021),off(a,.8,.2,.021),off(a,.8,.8,.021),off(a,.2,.8,.021)],'none',` stroke="${shade(c,.6)}" stroke-width="1.4"`)}
+function pcPlant(a){return vox(a,.3,.3,0,.4,.4,.5,'#B0651F')+vox(a,.22,.22,.5,.56,.56,.5,'#4E7A54')+vox(a,.32,.32,1,.36,.36,.34,'#5E8A5E')}
+function pcLamp(a){
+  let s=vox(a,.4,.4,0,.2,.2,1.5,'#5A4632')+vox(a,.26,.26,1.5,.48,.48,.4,'#F0C878');
+  if(lampOn){const f=off(a,.5,.5,0),g=off(a,.5,.5,1.7);
+    s=`<ellipse cx="${f.x}" cy="${f.y}" rx="46" ry="20" fill="#F5C871" opacity=".14"/>`+s+`<circle cx="${g.x}" cy="${g.y}" r="15" fill="#F5C871" opacity=".25"/>`}
+  return s}
+function pcTable(a){let s=vox(a,.12,.12,.55,.76,.76,.12,'#D2A470');
+  [[.16,.16],[.72,.16],[.16,.72],[.72,.72]].forEach(([x,z])=>{s+=vox(a,x,z,0,.1,.1,.55,'#8A5F3C')});return s}
+function pcCushion(a,style){return vox(a,.22,.22,0,.56,.56,.22,style?'#C5533F':'#7A8FB0')}
+function pcRadio(a){return vox(a,.28,.3,0,.44,.34,.34,'#8A5F3C')+vox(a,.33,.28,.08,.12,.02,.18,'#F0E8D8')+vox(a,.52,.28,.08,.12,.02,.18,'#3C4763')}
+function pcMoon(a){const g=off(a,.5,.5,.9);
+  return `<circle cx="${g.x}" cy="${g.y}" r="17" fill="#F5EFD8" opacity=".22"/>`+vox(a,.36,.36,0,.28,.28,.5,'#5A5A72')+vox(a,.28,.28,.5,.44,.44,.44,'#F5EFD8')}
+function pcLadder(a){const r='#8A5F3C';
+  let s=vox(a,.15,.05,0,.08,.08,2,r)+vox(a,.75,.05,0,.08,.08,2,r);
+  [0.3,0.8,1.3,1.8].forEach(h=>{s+=vox(a,.15,.06,h,.68,.06,.07,shade(r,.85))});return s}
+function pcPlat(a){return vox(a,.04,.04,0,.09,.09,1.8,'#8A7A5C')+vox(a,0,0,1.8,1,1,.2,'#C8B896')}
+const FURN_KIND={
+  bookcase:{label:'책장',draw:pcBookcase,act:'shelf'},
+  bookcase2:{label:'책장 (밝은)',draw:a=>pcBookcase(a,2),act:'shelf'},
+  trophy:{label:'트로피 스탠드',draw:pcTrophy},
+  rug:{label:'러그',draw:pcRug,flat:true},
+  plant:{label:'화분',draw:pcPlant},
+  lamp:{label:'조명',draw:pcLamp,act:'lamp'},
+  table:{label:'테이블',draw:pcTable},
+  cushion:{label:'쿠션',draw:pcCushion},
+  radio:{label:'라디오',draw:pcRadio,act:'radio'},
+  moon:{label:'달 조명 🌕',draw:pcMoon},
+};
+/* ---- room state ---- */
+let FURN={'0,2':{kind:'bookcase'},'0,4':{kind:'trophy'},'3,0':{kind:'radio'},'1,5':{kind:'plant'},'5,4':{kind:'lamp'},'3,3':{kind:'table'},'2,4':{kind:'cushion'},'2,3':{kind:'rug'},'5,0':{kind:'moon'}};
+const PLAT=[[5,0],[6,0],[5,1],[6,1]];
+const LADDER={gx:6,gz:2,top:[6,1]};
+let MINI={gx:4,gz:5,h:0,lv:0,facing:'sw',frame:0};
 let MINI_CFG={skin:'#E8C9A8',hairStyle:'crop',hairColor:'#2A2118',top:'#C5533F',acc:'none'};
+let lampOn=true,editMode=false,selKind='cushion',moveTimer=null;
+const isPlat=(gx,gz)=>PLAT.some(p=>p[0]===gx&&p[1]===gz);
+function walkableAt(gx,gz,lv){
+  if(gx<0||gz<0||gx>=GW||gz>=GD)return false;
+  const f=FURN[gx+','+gz];
+  if(lv===2)return isPlat(gx,gz)&&!f;
+  if(isPlat(gx,gz))return true;          /* the floor under the loft stays open */
+  return !f||!!FURN_KIND[f.kind].flat;
+}
+function bfsPath(from,to){
+  const K=n=>n.gx+','+n.gz+','+n.lv;
+  const q=[from],prev={};prev[K(from)]=null;
+  const push=(n,p)=>{const k=K(n);if(!(k in prev)&&walkableAt(n.gx,n.gz,n.lv)){prev[k]=p;q.push(n)}};
+  while(q.length){
+    const c=q.shift();
+    if(c.gx===to.gx&&c.gz===to.gz&&c.lv===to.lv){
+      const path=[];let node=c;
+      while(node){path.unshift(node);node=prev[K(node)]}
+      return path;
+    }
+    [[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx,dz])=>push({gx:c.gx+dx,gz:c.gz+dz,lv:c.lv},c));
+    if(c.gx===LADDER.gx&&c.gz===LADDER.gz&&c.lv===0)push({gx:LADDER.top[0],gz:LADDER.top[1],lv:2},c);
+    if(c.gx===LADDER.top[0]&&c.gz===LADDER.top[1]&&c.lv===2)push({gx:LADDER.gx,gz:LADDER.gz,lv:0},c);
+  }
+  return null;
+}
+function moveTo(gx,gz,lv,then){
+  const path=bfsPath({gx:MINI.gx,gz:MINI.gz,lv:MINI.lv},{gx,gz,lv:lv||0});
+  if(!path||path.length<2){if(then)then();return}
+  clearInterval(moveTimer);let i=1;
+  moveTimer=setInterval(()=>{
+    const n=path[i],p=path[i-1];
+    if(n.lv!==p.lv){MINI={...MINI,gx:n.gx,gz:n.gz,h:n.lv,lv:n.lv,facing:'ne',frame:MINI.frame^1}}
+    else{
+      const dx=n.gx-p.gx,dz=n.gz-p.gz;
+      MINI={...MINI,gx:n.gx,gz:n.gz,h:n.lv,lv:n.lv,frame:MINI.frame^1,
+        facing:dx>0?'se':dx<0?'nw':dz>0?'sw':'ne'};
+    }
+    renderScene();
+    if(++i>=path.length){clearInterval(moveTimer);MINI.frame=0;renderScene();if(then)then()}
+  },155);
+}
+/* ---- the scene ---- */
+function renderScene(){
+  const svg=document.getElementById('scene');if(!svg)return;
+  let out='';
+  out+=pg([P(0,0,3.1),P(0,GD,3.1),P(0,GD,0),P(0,0,0)],'#EDE6D6');
+  out+=pg([P(0,0,3.1),P(GW,0,3.1),P(GW,0,0),P(0,0,0)],'#E4DCC8');
+  /* window with tonight's sky */
+  out+=pg([P(3.4,0,2.5),P(5.6,0,2.5),P(5.6,0,1.1),P(3.4,0,1.1)],'#232C54');
+  const wm=P(4.9,0,2.05);
+  out+=`<circle cx="${wm.x}" cy="${wm.y}" r="9" fill="#F5EFD8"/>`;
+  [[4.0,1.6],[4.35,2.25],[5.35,1.35]].forEach(([x,h])=>{const p=P(x,0,h);out+=`<circle cx="${p.x}" cy="${p.y}" r="1.1" fill="#DDE3FF"/>`});
+  out+=pg([P(3.4,0,2.5),P(5.6,0,2.5),P(5.6,0,1.1),P(3.4,0,1.1)],'none',' stroke="#B49B72" stroke-width="3"');
+  /* the latest keep hangs framed on the wall — the room remembers */
+  const k0=keeps[0],it0=k0?byN(k0.n):null;
+  if(it0){const fp=P(0,2.6,2.1);
+    out+=`<g><rect x="${fp.x-17}" y="${fp.y-21}" width="34" height="42" fill="#fff" stroke="#B49B72" stroke-width="2"/><rect x="${fp.x-13}" y="${fp.y-17}" width="26" height="24" fill="${it0.c}"/><text x="${fp.x}" y="${fp.y+17}" text-anchor="middle" font-size="7.5" font-weight="800" fill="#6b6257">№${D(it0)}</text></g>`}
+  for(let gx=0;gx<GW;gx++)for(let gz=0;gz<GD;gz++){
+    out+=pg([P(gx,gz,0),P(gx+1,gz,0),P(gx+1,gz+1,0),P(gx,gz+1,0)],(gx+gz)%2?'#D9CCAE':'#E2D7BC',` data-g="${gx},${gz}" stroke="rgba(28,25,20,.06)"`);
+  }
+  const items=[];
+  Object.entries(FURN).forEach(([key,f])=>{
+    const [gx,gz]=key.split(',').map(Number);
+    const plat=isPlat(gx,gz);
+    const kind=FURN_KIND[f.kind];
+    const str=`<g${kind.act?` data-act="${kind.act}"`:''} data-f="${key}">${kind.draw(P(gx,gz,plat?2:0),f.style)}</g>`;
+    if(kind.flat)out+=str;
+    else items.push({k:(gx+gz)*100+(plat?20:0),str});
+  });
+  PLAT.forEach(([gx,gz])=>{items.push({k:(gx+gz)*100+17,str:`<g data-p="${gx},${gz}">${pcPlat(P(gx,gz,0))}</g>`})});
+  items.push({k:(LADDER.gx+LADDER.gz)*100+16,str:`<g>${pcLadder(P(LADDER.gx,LADDER.gz,0))}</g>`});
+  items.push({k:(MINI.gx+MINI.gz)*100+(MINI.lv===2?23:3),str:`<g data-act="mini">${voxMinimi(P(MINI.gx,MINI.gz,MINI.h),MINI_CFG,MINI.facing,MINI.frame)}</g>`});
+  items.sort((a,b)=>a.k-b.k);
+  svg.innerHTML=out+items.map(i=>i.str).join('');
+}
 const SKINS=['#F2D7BC','#E8C9A8','#C89A72','#8D5F43'];
 const HAIRCOLS=['#2A2118','#4A3520','#7A5230','#B8B4AC'];
 const TOPS=[
@@ -1056,88 +1177,94 @@ const TOPS=[
 ];
 const HAIRSTYLES=[['crop','숏컷'],['bob','단발'],['long','긴머리'],['bun','번헤어']];
 const ACCS=[['none','없음'],['glasses','안경'],['cap','캡모자']];
-function minimiSVG(cfg){
-  const hair={
-    crop:`<path d="M11 13a11 11 0 0 1 22 0c0-2-3-9-11-9s-11 7-11 9Z" fill="${cfg.hairColor}"/>`,
-    bob:`<path d="M10 15a12 12 0 0 1 24 0v5q0 3-3 2l-1-5q-8 5-16 0l-1 5q-3 1-3-2Z" fill="${cfg.hairColor}"/>`,
-    long:`<path d="M11 13a11 11 0 0 1 22 0c0-2-3-9-11-9s-11 7-11 9Z" fill="${cfg.hairColor}"/><rect x="7.5" y="11" width="6" height="20" rx="3" fill="${cfg.hairColor}"/><rect x="30.5" y="11" width="6" height="20" rx="3" fill="${cfg.hairColor}"/>`,
-    bun:`<path d="M11 13a11 11 0 0 1 22 0c0-2-3-9-11-9s-11 7-11 9Z" fill="${cfg.hairColor}"/><circle cx="22" cy="4" r="4.2" fill="${cfg.hairColor}"/>`,
-  }[cfg.hairStyle]||'';
-  const acc={
-    none:'',
-    glasses:`<circle cx="17" cy="15.5" r="3.4" fill="none" stroke="#1C1914" stroke-width="1.3"/><circle cx="27" cy="15.5" r="3.4" fill="none" stroke="#1C1914" stroke-width="1.3"/><line x1="20.4" y1="15.5" x2="23.6" y2="15.5" stroke="#1C1914" stroke-width="1.3"/>`,
-    cap:`<path d="M11 11a11 8 0 0 1 22 0v2H11Z" fill="#3C4763"/><rect x="21" y="10" width="15" height="3" rx="1.5" fill="#3C4763"/>`,
-  }[cfg.acc]||'';
-  return `<svg viewBox="0 0 44 74">
-    <circle cx="22" cy="14" r="11" fill="${cfg.skin}"/>
-    ${hair}${acc}
-    <rect x="12" y="25" width="20" height="26" rx="7" fill="${cfg.top}"/>
-    <rect class="mm-leg mm-l" x="15" y="51" width="5.5" height="17" rx="2.5" fill="#3C4763"/>
-    <rect class="mm-leg mm-r" x="23.5" y="51" width="5.5" height="17" rx="2.5" fill="#3C4763"/>
-    <rect x="13" y="68" width="8" height="4" rx="2" fill="#2A2118"/><rect x="22.5" y="68" width="8" height="4" rx="2" fill="#2A2118"/>
-  </svg>`;
+/* voxel minimi. mir=true mirrors across the diagonal (sw/nw facings).
+   Eyes only render on viewer-facing sides — walking away shows the back of her hair. */
+function voxMinimi(a,cfg,facing,frame){
+  const mir=(facing==='sw'||facing==='nw');
+  const V=(fx,fz,fh,sx,sz,sh,c)=>vox(a,mir?fz:fx,mir?fx:fz,fh,mir?sz:sx,mir?sx:sz,sh,c);
+  const l1=frame?0.09:0,l2=frame?0:0.09;
+  let s='';
+  s+=V(.3,.42,l1,.16,.16,.5-l1,'#3C4763');
+  s+=V(.54,.42,l2,.16,.16,.5-l2,'#3C4763');
+  s+=V(.24,.36,.5,.52,.3,.62,cfg.top);
+  s+=V(.16,.4,.6,.09,.2,.44,cfg.skin);
+  s+=V(.75,.4,.6,.09,.2,.44,cfg.skin);
+  s+=V(.26,.34,1.12,.48,.36,.5,cfg.skin);
+  const hc=cfg.hairColor;
+  if(cfg.hairStyle==='crop'){s+=V(.24,.32,1.5,.52,.4,.16,hc);s+=V(.22,.32,1.12,.12,.4,.44,hc)}
+  else if(cfg.hairStyle==='bob'){s+=V(.22,.3,1.44,.56,.44,.22,hc);s+=V(.18,.3,1.02,.14,.44,.6,hc);s+=V(.74,.32,1.05,.09,.4,.5,hc)}
+  else if(cfg.hairStyle==='long'){s+=V(.24,.32,1.5,.52,.4,.16,hc);s+=V(.16,.3,.6,.12,.44,1.05,hc)}
+  else if(cfg.hairStyle==='bun'){s+=V(.24,.32,1.5,.52,.4,.14,hc);s+=V(.4,.4,1.64,.22,.22,.2,hc)}
+  if(cfg.acc==='cap'){s+=V(.22,.3,1.52,.56,.44,.14,'#3C4763');s+=V(.74,.3,1.46,.24,.44,.06,'#3C4763')}
+  if(facing==='se'||facing==='sw'){
+    const e1=off(a,mir?.44:.75,mir?.75:.44,1.34),e2=off(a,mir?.6:.75,mir?.75:.6,1.34);
+    s+=`<circle cx="${e1.x}" cy="${e1.y}" r="1.8" fill="#1C1914"/><circle cx="${e2.x}" cy="${e2.y}" r="1.8" fill="#1C1914"/>`;
+    if(cfg.acc==='glasses')s+=`<circle cx="${e1.x}" cy="${e1.y}" r="3.6" fill="none" stroke="#1C1914" stroke-width="1"/><circle cx="${e2.x}" cy="${e2.y}" r="3.6" fill="none" stroke="#1C1914" stroke-width="1"/>`;
+  }
+  return s;
 }
-function renderMinimi(){
-  document.getElementById('mscale').innerHTML=minimiSVG(MINI_CFG);
-  applyMiniPos();
-}
-function applyMiniPos(){
-  const m=document.getElementById('minimi');
-  m.style.left=MINI.x+'px';m.style.top=MINI.y+'px';m.style.zIndex=Math.round(MINI.y);
-  document.getElementById('mscale').style.transform=`scale(${depthScale(MINI.y).toFixed(3)})`;
-}
-function walkTo(x,y,then){
-  x=Math.min(Math.max(x,FLOOR.x0),FLOOR.x1);
-  y=Math.min(Math.max(y,FLOOR.y0),FLOOR.y1);
-  const m=document.getElementById('minimi');
-  if(Math.abs(x-MINI.x)<6&&Math.abs(y-MINI.y)<6){if(then)then();return}
-  m.classList.toggle('flip',x<MINI.x);
-  m.classList.add('walking');
-  MINI={x,y};applyMiniPos();
-  document.getElementById('room').scrollTo({left:Math.max(0,x-150),behavior:'smooth'});
-  clearTimeout(walkTimer);
-  walkTimer=setTimeout(()=>{m.classList.remove('walking');if(then)then()},1120);
-}
-/* furniture */
-const FURN_KIND={
-  rug:{label:'러그',w:130,svg:c=>`<svg viewBox="0 0 130 42"><ellipse cx="65" cy="21" rx="62" ry="18" fill="${c||'#C9A9A0'}" opacity=".75"/><ellipse cx="65" cy="21" rx="46" ry="12" fill="none" stroke="rgba(28,25,20,.25)" stroke-width="1.6"/></svg>`},
-  plant:{label:'화분',w:38,svg:()=>`<svg viewBox="0 0 38 56"><path d="M19 30q-9-8-14-2 6 7 14 4 8 3 14-4-5-6-14 2Z" fill="#4E7A54"/><path d="M19 32q-1-12 0-20" stroke="#3E6B4F" stroke-width="2.4" fill="none"/><path d="M19 16q6-6 10-4M19 22q-7-6-11-3" stroke="#4E7A54" stroke-width="2.2" fill="none"/><path d="M11 36h16l-2.5 16h-11Z" fill="#B0651F"/></svg>`},
-  lamp:{label:'조명',w:30,svg:()=>`<svg viewBox="0 0 30 62"><path d="M6 4h18l-4 12H10Z" fill="#F0C878"/><ellipse cx="15" cy="4" rx="9" ry="2.4" fill="#E8B860"/><rect x="13.6" y="16" width="2.8" height="38" fill="#5A4632"/><ellipse cx="15" cy="57" rx="9" ry="2.6" fill="#5A4632"/><circle cx="15" cy="12" r="12" fill="#F5C871" opacity=".18"/></svg>`},
-  cushion:{label:'쿠션',w:36,svg:c=>`<svg viewBox="0 0 36 22"><rect x="1" y="2" width="34" height="18" rx="8" fill="${c||'#7A8FB0'}"/><path d="M4 11h28" stroke="rgba(255,255,255,.35)" stroke-width="1.6"/></svg>`},
-  table:{label:'테이블',w:66,svg:()=>`<svg viewBox="0 0 66 40"><ellipse cx="33" cy="12" rx="31" ry="9" fill="#B98A5E"/><ellipse cx="33" cy="10" rx="31" ry="9" fill="#D2A470"/><rect x="8" y="16" width="4" height="20" fill="#8A5F3C"/><rect x="54" y="16" width="4" height="20" fill="#8A5F3C"/></svg>`},
-};
-let FURN=[{kind:'rug',x:290,y:270},{kind:'plant',x:56,y:238}];
-let editMode=false,selKind='cushion';
-function renderFurniture(){
-  document.getElementById('furniture').innerHTML=FURN.map((f,i)=>{
-    const k=FURN_KIND[f.kind],s=depthScale(f.y);
-    const z=f.kind==='rug'?5:Math.round(f.y);
-    return `<div class="furn" data-i="${i}" style="left:${f.x}px;top:${f.y}px;z-index:${z}"><div style="width:${Math.round(k.w*s)}px">${k.svg()}</div></div>`;
-  }).join('');
-}
+function voxPreview(cfg){return `<svg viewBox="0 0 120 110"><g transform="translate(60,86) scale(1.35)">${voxMinimi({x:0,y:0},cfg,'se',0)}</g></svg>`}
+/* ---- interactions ---- */
 function toggleEdit(){
   editMode=!editMode;
   document.getElementById('editbtn').classList.toggle('on',editMode);
-  document.getElementById('room').classList.toggle('editing',editMode);
+  document.getElementById('isoroom').classList.toggle('editing',editMode);
   const tray=document.getElementById('tray');
   tray.classList.toggle('show',editMode);
   if(editMode){
     tray.innerHTML=Object.entries(FURN_KIND).map(([k,v])=>
-      `<div class="furnchip ${k===selKind?'on':''}" onclick="selKind='${k}';toggleEditTray()">${v.svg()}</div>`).join('');
-    toast('배치 모드 — tap the floor to place, tap furniture to pick up');
+      `<div class="furnchip ${k===selKind?'on':''}" data-k="${k}" title="${v.label}" onclick="selKind='${k}';refreshTray()">${thumb(k)}</div>`).join('');
+    toast('배치 모드 — 바닥 탭: 놓기 · 가구 탭: 들기');
   }
 }
-function toggleEditTray(){
-  document.querySelectorAll('.furnchip').forEach((c,i)=>c.classList.toggle('on',Object.keys(FURN_KIND)[i]===selKind));
+function refreshTray(){document.querySelectorAll('.furnchip').forEach(c=>c.classList.toggle('on',c.dataset.k===selKind))}
+function thumb(k){return `<svg viewBox="0 0 64 64"><g transform="translate(32,42) scale(.42)">${FURN_KIND[k].draw({x:0,y:0},1)}</g></svg>`}
+function placeAt(gx,gz){
+  const key=gx+','+gz;
+  if(FURN[key])return false;
+  if(gx===LADDER.gx&&gz===LADDER.gz)return false;
+  if(MINI.gx===gx&&MINI.gz===gz&&(MINI.lv===2)===isPlat(gx,gz))return false;
+  FURN[key]={kind:selKind};renderScene();return true;
+}
+function removeAt(key){delete FURN[key];renderScene()}
+const QUOTES=['오늘 뭘 담아볼까?','비 오면 №386 하러 가자','서클에 자랑해도 돼?','달 뜨면 알려줘 🌕'];
+function tapMini(){
+  const p=P(MINI.gx,MINI.gz,MINI.h);
+  const room=document.getElementById('isoroom'),b=document.getElementById('bubble');
+  b.textContent=QUOTES[Math.floor(Math.random()*QUOTES.length)];
+  b.style.left=p.x+'px';b.style.top=(p.y-56)+'px';
+  b.classList.add('show');clearTimeout(b._h);b._h=setTimeout(()=>b.classList.remove('show'),1800);
+  const h=document.createElement('div');h.className='heart';h.textContent='❤';
+  h.style.left=p.x+'px';h.style.top=(p.y-40)+'px';
+  room.appendChild(h);setTimeout(()=>h.remove(),1000);
+}
+function tapLamp(){lampOn=!lampOn;renderScene();toast(lampOn?'조명 켬 — 따뜻하게':'조명 끔')}
+function openShelf(key){
+  const [gx,gz]=key.split(',').map(Number);
+  const adj=[[gx+1,gz],[gx,gz+1],[gx-1,gz],[gx,gz-1]].filter(([x,z])=>walkableAt(x,z,0));
+  if(!adj.length){showVolUI(0);return}
+  moveTo(adj[0][0],adj[0][1],0,()=>showVolUI(0));
+}
+function showVolUI(i){
+  const v=VOLUMES[i];
+  document.getElementById('voltitle').textContent=v.t;
+  document.getElementById('volsub').textContent=`${v.n} moments · curated by you`;
+  document.getElementById('volchips').innerHTML=VOLUMES.map((vv,ix)=>`<span class="chip ${ix===i?'on':''}" onclick="event.stopPropagation();showVolUI(${ix})">${vv.t}</span>`).join('');
+  const ks=keeps.slice(0,3);
+  document.getElementById('volfan').innerHTML=ks.map((k,ix)=>{
+    const it=byN(k.n);
+    return `<div class="print" style="rotate:${(ix-1)*7}deg;z-index:${ix};top:${16+ix*8}px">
+      <div class="ph">${art(it.art,k.v)}</div><div class="bandmini" style="background:${it.c}">${D(it)}. ${it.en}</div></div>`}).join('');
+  document.getElementById('volopen').classList.add('show');
 }
 /* character creator */
 function openDress(){
   renderDress();
   document.getElementById('dressov').classList.add('show');
 }
-function setCfg(k,v){MINI_CFG[k]=v;renderMinimi();renderDress()}
+function setCfg(k,v){MINI_CFG[k]=v;renderScene();renderDress()}
 function renderDress(){
-  document.getElementById('dresspreview').innerHTML=minimiSVG(MINI_CFG);
+  document.getElementById('dresspreview').innerHTML=voxPreview(MINI_CFG);
   const top=TOPS.find(t=>t.c===MINI_CFG.top);
   document.getElementById('dresslabel').textContent=top?top.name+' · '+top.note:'';
   document.getElementById('dressrows').innerHTML=
@@ -1200,19 +1327,21 @@ function cycleBGM(){
   toast(kind==='off'?'📻 radio off':'📻 '+label+' — synthesized live, no audio files');
 }
 document.addEventListener('DOMContentLoaded',()=>{
-  document.getElementById('room').addEventListener('click',e=>{
-    const f=e.target.closest('.furn');
-    const inner=document.getElementById('roominner').getBoundingClientRect();
-    const x=e.clientX-inner.left, y=e.clientY-inner.top;
+  document.getElementById('scene').addEventListener('click',e=>{
+    const g=e.target.closest('[data-act],[data-f],[data-g],[data-p]');
+    if(!g)return;
     if(editMode){
-      if(f){FURN.splice(+f.dataset.i,1);renderFurniture();toast('집어 들었어요');return}
-      if(y>=FLOOR.y0-8){
-        FURN.push({kind:selKind,x:Math.min(Math.max(x,FLOOR.x0),FLOOR.x1),y:Math.min(Math.max(y,FLOOR.y0),FLOOR.y1)});
-        renderFurniture();
-      }
+      if(g.dataset.f!==undefined){removeAt(g.dataset.f);toast('들었어요 — 다른 곳에 놓아 보세요');return}
+      const cell=g.dataset.g||g.dataset.p;
+      if(cell){const [gx,gz]=cell.split(',').map(Number);placeAt(gx,gz)}
       return;
     }
-    if(y>=FLOOR.y0-30)walkTo(x,y);  /* TEACH: wall taps ignored; the floor is the world */
+    if(g.dataset.act==='mini'){tapMini();return}
+    if(g.dataset.act==='radio'){cycleBGM();return}
+    if(g.dataset.act==='lamp'){tapLamp();return}
+    if(g.dataset.act==='shelf'){openShelf(g.dataset.f);return}
+    if(g.dataset.g){const [gx,gz]=g.dataset.g.split(',').map(Number);moveTo(gx,gz,0);return}
+    if(g.dataset.p){const [gx,gz]=g.dataset.p.split(',').map(Number);moveTo(gx,gz,2);return}
   });
 });
 function renderTimeline(){
@@ -1436,7 +1565,7 @@ function voteMint(i){
   toast('Vote recorded — the winner mints as №601 when the board completes');
 }
 /* ============================ init ============================ */
-document.addEventListener('DOMContentLoaded',()=>{renderToday();renderChips();renderCat();renderBoards();renderRoom();renderMints();renderMinimi();renderFurniture()});
+document.addEventListener('DOMContentLoaded',()=>{renderToday();renderChips();renderCat();renderBoards();renderRoom();renderMints()});
 </script>
 </body>
 </html>
