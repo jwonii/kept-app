@@ -66,6 +66,16 @@
 - [ ] Boards → 미리보기 minting vote → vote → try voting twice (the polite refusal is charming)
 - [ ] Closing line: "동시성은 외로움의 반대말" / "everyone's moon, your serial number"
 
+## v0.13 — the black books (`versions/kept_v0.13_oklch_fan.html`)
+**Reel:** "검은 책의 범인" — the best debugging story of the series
+- [ ] Open v0.12: all books black. Zoom in slowly. "왜 다 검은색이지?"
+- [ ] Devtools on a book polygon: fill="rgb(NaN,NaN,NaN)" — freeze frame on the NaN
+- [ ] One-line explanation: shade()는 hex만 알았고, 팔레트는 OKLCH로 말한다
+- [ ] The twist: pan to the trophy stand — "얘도 처음부터 까맸다" (nobody noticed)
+- [ ] Reload on v0.13: four volume colors bloom, trophy chips light up
+- [ ] The moral (hold card): 버그 고치다 시스템이 좋아졌다 — L-channel shading is perceptually correct
+- [ ] Bonus: re-film the complete library ritual — spine → hop → pull → breath → cards rise in stagger
+
 ## v0.12 — she hops, books pull out (`versions/kept_v0.12_bookpull_hop.html`)
 **Reel:** "책을 진짜로 꺼낸다"
 - [ ] Before/after: v0.11's warp-walk vs v0.12's hop (same far-corner route, split screen)

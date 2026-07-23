@@ -6,6 +6,12 @@ Format per entry: date · version · what happened · **reel-ability** rating (�
 
 ---
 
+## 2026-07-23 · v0.13 — the books get their colors back (`versions/kept_v0.13_oklch_fan.html`)
+
+- **BUG #8 — every book was black (found by Jaywon).** 🎬🎬🎬 The best bug of the series. `shade()` — the function that darkens voxel faces — only knew how to parse **hex** colors. But volume colors (and catalog colors) are **OKLCH** strings. So `parseInt('klch(0.66…', 16)` → `NaN` → `rgb(NaN,NaN,NaN)` → an *invalid paint* → and SVG's spec-mandated fallback for invalid fill is **black**. Every book, silently black. And the hidden twist: **the trophy stand's 9 board chips had been black the whole time too** — same code path, nobody noticed because we never looked closely. Fix: `shade()` now speaks OKLCH natively — it scales the L channel (clamped .05–.985), which is *perceptually correct* shading, better than the RGB multiply the hex path does. The bug's fix improved the system. On-camera: "검은 책의 범인은 NaN이었다" — show `rgb(NaN,NaN,NaN)` in devtools, then the reload where all four volumes bloom into their colors and the trophy chips light up.
+- **The fan opens like a held breath now.** The volume overlay was `display:none → flex` — an instant pop right after the lovely book-pull. Now: the backdrop fades in over 320ms and the three cards **rise and settle in a stagger** (70ms apart, same no-bounce curve as everything else). Close still slides the book back. The full ritual: click spine → she hops over → book slides out → breath → cards rise. 🎬 (re-film the library one-take — it's complete now)
+- Verified: oklch dark faces compute exactly (L 0.66 × 0.68 = 0.449), highlights clamp at 0.985, zero NaN in the scene, 8 books / 4 distinct colors, trophy chips colored, hex path untouched.
+
 ## 2026-07-23 · v0.12 — she hops, books pull out (`versions/kept_v0.12_bookpull_hop.html`)
 
 - **The warp is gone.** Movement was discrete re-renders — she teleported tile to tile (Jaywon: "looks like it's warping"). Now every step is a rAF tween: fractional position between cells + a **parabolic hop arc** (`sin(t·π)·0.22`), legs in mid-air pose during the hop, clean landing on the exact tile. Climbs interpolate height smoothly up the ladder instead of jumping 0→2. The camera follows her fractional position, so the drift is continuous too. TEACH: the whole gait is three numbers — hop height .22, step 170ms, climb 260ms. 🎬🎬 (film the same far-corner walk as v0.11's reel — before/after of warp vs hop)

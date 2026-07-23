@@ -239,8 +239,14 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:99;op
 .fg-swatches i{aspect-ratio:1;border-radius:3px;display:block}
 .roomcap{padding:11px 16px;display:flex;justify-content:space-between;font-size:11.5px;color:var(--ink-faint)}
 /* volume-open overlay */
-.volopen{position:absolute;inset:0;z-index:60;background:color-mix(in oklab,var(--paper) 55%,transparent);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px}
-.volopen.show{display:flex}
+/* v0.13: the fan opens like a held breath — fade + staggered card rise, no popping */
+.volopen{position:absolute;inset:0;z-index:60;background:color-mix(in oklab,var(--paper) 55%,transparent);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;opacity:0;pointer-events:none;transition:opacity .32s ease}
+.volopen.show{opacity:1;pointer-events:auto}
+.volopen .fan .print{opacity:0;transform:translateY(26px) scale(.92)}
+.volopen.show .fan .print{animation:fanin .5s cubic-bezier(.2,.85,.3,1) forwards}
+.volopen.show .fan .print:nth-child(2){animation-delay:.07s}
+.volopen.show .fan .print:nth-child(3){animation-delay:.14s}
+@keyframes fanin{to{opacity:1;transform:none}}
 .volopen .title{font-size:18px;font-weight:800}
 .volopen .sub{font-size:12px;color:var(--ink-soft);margin-top:-8px}
 .fan{position:relative;width:230px;height:270px}
@@ -1030,7 +1036,16 @@ const ISO={tw:52,th:26,zh:20};
 /* v0.11: 21×21 — a big cozy world. The camera follows her; zoom is yours. */
 const GW=21,GD=21,ORG={x:600,y:140};
 const P=(gx,gz,h=0)=>({x:ORG.x+(gx-gz)*ISO.tw/2,y:ORG.y+(gx+gz)*ISO.th/2-h*ISO.zh});
-function shade(hex,f){const n=parseInt(hex.slice(1),16);const m=c=>Math.min(255,Math.round(((n>>c)&255)*f));return `rgb(${m(16)},${m(8)},${m(0)})`}
+/* shade speaks BOTH palettes now. BUG #8: it only parsed hex, so every oklch-colored
+   voxel (books, trophy chips) hit parseInt→NaN→rgb(NaN)→invalid→SVG default BLACK. */
+function shade(color,f){
+  if(color.startsWith('oklch')){
+    const m=color.match(/oklch\(([\d.]+) ([\d.]+) ([\d.]+)\)/);
+    if(m)return `oklch(${Math.min(.985,Math.max(.05,parseFloat(m[1])*f)).toFixed(3)} ${m[2]} ${m[3]})`;
+  }
+  const n=parseInt(color.slice(1),16);const c=b=>Math.min(255,Math.round(((n>>b)&255)*f));
+  return `rgb(${c(16)},${c(8)},${c(0)})`;
+}
 const off=(a,fx,fz,fh)=>({x:a.x+(fx-fz)*ISO.tw/2,y:a.y+(fx+fz)*ISO.th/2-fh*ISO.zh});
 function pg(pts,fill,attrs){return `<polygon points="${pts.map(p=>p.x.toFixed(1)+','+p.y.toFixed(1)).join(' ')}" fill="${fill}"${attrs||''}/>`}
 /* one voxel = three faces. anchor a = back corner at base height. */
