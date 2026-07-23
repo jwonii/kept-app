@@ -66,6 +66,15 @@
 - [ ] Boards → 미리보기 minting vote → vote → try voting twice (the polite refusal is charming)
 - [ ] Closing line: "동시성은 외로움의 반대말" / "everyone's moon, your serial number"
 
+## v0.15 — game-feel boards (`versions/kept_v0.15_gamefeel_boards.html`)
+**Reel:** "빙고판에 손맛이 생겼다"
+- [ ] Cold-open the Boards tab: cells deal in card by card (film at 0.5x for the drop)
+- [ ] Keep №386 from the board → the stamp + gold ring in the cell
+- [ ] Keep №58 → the lucky line SWEEPS 1-2-3 — replay this 3 times in the edit
+- [ ] Fill the last circle cell → the Complete stamp SLAMS, board settles → hold silence → deal next → new board deals in
+- [ ] Wild slot breathing gold in the corner of frame the whole time (never point at it — let commenters find it)
+- [ ] TEACH beat: "이펙트는 전부 원샷 플래그 6개 + keyframes 15줄" — juice is cheap, restraint is the design
+
 ## v0.14 — room betterment (`versions/kept_v0.14_room_betterment.html`)
 **Reel:** "이제 집이라고 불러도 될 것 같다"
 - [ ] Zoom-out tour of the four zones: living → library → bedroom → loft (one slow camera drift)

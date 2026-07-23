@@ -162,6 +162,21 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:99;op
 .stamp-done i{font-style:normal;border:3px solid var(--ink);color:var(--ink);font-weight:800;font-size:15px;letter-spacing:.08em;
   padding:7px 14px;rotate:-8deg;border-radius:6px;background:color-mix(in oklab,var(--paper) 82%,transparent);text-transform:uppercase}
 .lucky .prize{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+/* v0.15: game-feel — deals, stamps, line sweeps, slams. Calm juice, no casino. */
+@keyframes dealin{0%{opacity:0;transform:translateY(-14px) scale(.85) rotate(-4deg)}100%{opacity:1;transform:none}}
+.cell.dealt{animation:dealin .38s cubic-bezier(.2,.85,.3,1) both}
+@keyframes linewin{0%,100%{filter:none;transform:scale(1)}45%{filter:brightness(1.18);transform:scale(1.07)}}
+.cell.linewin{animation:linewin .5s ease-in-out both}
+@keyframes cellstamp{0%{transform:scale(1.28);opacity:.15}60%{transform:scale(.96);opacity:1}100%{transform:scale(1)}}
+@keyframes ringpulse{0%{box-shadow:0 0 0 0 rgba(217,161,59,.55)}100%{box-shadow:0 0 0 14px rgba(217,161,59,0)}}
+.cell.just{animation:cellstamp .42s cubic-bezier(.2,.9,.3,1),ringpulse .65s ease-out}
+@keyframes slamin{0%{transform:rotate(-15deg) scale(1.7);opacity:0}55%{transform:rotate(-8deg) scale(.94);opacity:1}100%{transform:rotate(-8deg) scale(1)}}
+.stamp-done.slam i{animation:slamin .5s cubic-bezier(.2,.9,.3,1)}
+@keyframes settle{0%,100%{translate:0 0}25%{translate:0 -2px}55%{translate:0 1px}}
+.board.settle{animation:settle .5s ease}
+@keyframes wildglow{0%,100%{box-shadow:none}50%{box-shadow:0 0 12px rgba(217,161,59,.3)}}
+.wild{animation:wildglow 3.2s ease-in-out infinite}
+.wild.just-w{animation:ringpulse .7s ease-out,wildglow 3.2s ease-in-out infinite}
 .gboard .th{margin-top:9px}
 .th .r{display:flex;align-items:center;gap:9px;font-size:11.5px;color:var(--ink-soft);margin-bottom:7px}
 .th .bar{flex:1;height:5px;border-radius:5px;background:var(--paper);border:1px solid var(--line);overflow:hidden}
@@ -949,30 +964,40 @@ let rerollMode=false;
 let TROPHIES=[[67,350,128,411,58,101,274,44,485]];
 const LINES=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
 function lineCount(cells){return LINES.filter(L=>L.every(i=>cells[i].fill)).length}
+/* v0.15: one-shot FX flags consumed by the next render — deal-in on load and re-deal,
+   stamp+ring on fill, staggered sweep on line wins, slam on completion */
+let FX={just:null,lines:[],deal:true,dealL:true,slam:false,wild:false};
 function cellHTML(c,i,which){
-  if(c.fill){const it=byN(c.n);return `<div class="cell f">${art(it.art,c.fill.v)}<span class="n">№${c.n}</span></div>`}
+  let cls='',sty='';
+  if(which==='l'&&FX.lines.length){const ord=FX.lines.indexOf(i);if(ord>=0){cls+=' linewin';sty=`animation-delay:${ord*90}ms`}}
+  if(FX.just&&FX.just.b===which&&FX.just.i===i)cls+=' just';
+  if((FX.deal&&which==='c')||(FX.dealL&&which==='l')){cls+=' dealt';sty=`animation-delay:${i*45}ms`}
+  if(c.fill){const it=byN(c.n);return `<div class="cell f${cls}" style="${sty}">${art(it.art,c.fill.v)}<span class="n">№${c.n}</span></div>`}
   const feas=byN(c.n).feas;
-  return `<div class="cell e ${feas?'hot':''}" onclick="cellTap('${which}',${i})"><span class="n2">№${c.n}</span>${rerollMode&&which==='c'?'tap to swap':(feas?'possible today':'tap to keep')}</div>`;
+  return `<div class="cell e ${feas?'hot':''}${cls}" style="${sty}" onclick="cellTap('${which}',${i})"><span class="n2">№${c.n}</span>${rerollMode&&which==='c'?'tap to swap':(feas?'possible today':'tap to keep')}</div>`;
 }
 function renderBoards(){
   document.getElementById('cb-title').textContent=cBoard.title;
   document.getElementById('cboard').innerHTML=cBoard.cells.map((c,i)=>cellHTML(c,i,'c')).join('');
   const w=document.getElementById('wildrow');
+  w.classList.toggle('just-w',!!FX.wild);
   if(cBoard.wild){const it=byN(cBoard.wild.n);
-    w.innerHTML=`<span>★</span><div><b>Wild filled — №${it.n} ${it.en}</b> A ${({r:'rare',l:'legendary'})[it.rar]} find. Bonus credit.</div>`;
+    w.innerHTML=`<span>★</span><div><b>Wild filled — №${D(it)} ${it.en}</b> A ${({r:'rare',l:'legendary'})[it.rar]} find. Bonus credit.</div>`;
   }else w.innerHTML=`<span>★</span><div><b>Wild slot</b> — any ◆ rare find fills this for bonus credit. Never required.</div>`;
   const filled=cBoard.cells.filter(c=>c.fill).length;
   const chip=document.getElementById('rerollchip');
   chip.textContent=rerollMode?'pick a cell to swap ↺':`reroll ×${cBoard.reroll} · ${filled}/9 filled`;
   const done=document.getElementById('cb-done'), boardEl=document.getElementById('board-circle');
   if(filled===9&&!cBoard.archived){
-    if(!boardEl.querySelector('.stamp-done'))boardEl.insertAdjacentHTML('beforeend','<div class="stamp-done"><i>Complete · 오늘</i></div>');
+    if(!boardEl.querySelector('.stamp-done'))boardEl.insertAdjacentHTML('beforeend',`<div class="stamp-done${FX.slam?' slam':''}"><i>Complete · 오늘</i></div>`);
+    if(FX.slam){boardEl.classList.add('settle');setTimeout(()=>boardEl.classList.remove('settle'),600)}
     done.innerHTML='<button class="btn ink" style="margin-top:12px;position:relative;z-index:2" onclick="archiveAndDeal()">Deal the next board · 다음 보드 열기</button>';
   }else{boardEl.querySelector('.stamp-done')?.remove();done.innerHTML=''}
   document.getElementById('doneboard').innerHTML=TROPHIES[0].map((n,i)=>cellHTML({n,fill:{v:i+20}},i,'d')).join('');
   document.getElementById('lboard').innerHTML=lBoard.cells.map((c,i)=>cellHTML(c,i,'l')).join('');
   const tiers=['1 line → dated stamp','2 lines → exclusive frame','blackout → ???'];
   document.getElementById('lprizes').innerHTML=tiers.map((t,i)=>`<span class="chip ${lBoard.prizes[i]?'on':''}">${lBoard.prizes[i]?'✓ ':''}${t}</span>`).join('');
+  FX={just:null,lines:[],deal:false,dealL:false,slam:false,wild:false};   /* one-shot: consumed */
 }
 function cellTap(which,i){
   if(which==='c'&&rerollMode){return doReroll(i)}
@@ -998,14 +1023,20 @@ function fillBoardsOnKeep(n,v){
   const it=byN(n);let msgs=[];
   if(!cBoard.archived){
     const c=cBoard.cells.find(c=>c.n===n&&!c.fill);
-    if(c){c.fill={v};msgs.push('circle board cell filled')}
+    if(c){c.fill={v};FX.just={b:'c',i:cBoard.cells.indexOf(c)};msgs.push('circle board cell filled')}
     else if((it.rar==='r'||it.rar==='l')&&!cBoard.wild&&!cBoard.cells.some(x=>x.n===n)){
-      cBoard.wild={n,v};msgs.push('★ wild slot filled')}
+      cBoard.wild={n,v};FX.wild=true;msgs.push('★ wild slot filled')}
   }
   const lc=lBoard.cells.find(c=>c.n===n&&!c.fill);
   if(lc){
     lc.fill={v};
+    const li=lBoard.cells.indexOf(lc);
+    FX.just=FX.just||{b:'l',i:li};
     const lines=lineCount(lBoard.cells);
+    if(lines>lBoard.lines){
+      const wins=LINES.filter(L=>L.every(ix=>lBoard.cells[ix].fill)&&L.includes(li));
+      FX.lines=[...new Set(wins.flat())];
+    }
     if(lines>lBoard.lines){
       const filledAll=lBoard.cells.every(c=>c.fill);
       if(filledAll&&!lBoard.prizes[2]){lBoard.prizes=[true,true,true];msgs.push('BLACKOUT — big unlock')}
@@ -1014,7 +1045,7 @@ function fillBoardsOnKeep(n,v){
       lBoard.lines=lines;
     }
   }
-  if(cBoard.cells.every(c=>c.fill)&&!cBoard.archived)msgs.push('BOARD COMPLETE — savor it, then deal the next');
+  if(cBoard.cells.every(c=>c.fill)&&!cBoard.archived){FX.slam=true;msgs.push('BOARD COMPLETE — savor it, then deal the next')}
   renderBoards();
   return msgs;
 }
@@ -1024,6 +1055,7 @@ function archiveAndDeal(){
   const r=rng(TROPHIES.length*31+keeps.length);
   for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]]}
   cBoard={title:'우리들의 8월 — fresh board',cells:shuffled.slice(0,9).map(n=>({n,fill:null})),wild:null,reroll:1,archived:false};
+  FX.deal=true;   /* the new board deals in, card by card */
   renderBoards();renderRoom();
   toast('Archived to your room shelf · new board dealt');
 }

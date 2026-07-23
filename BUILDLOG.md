@@ -6,6 +6,17 @@ Format per entry: date · version · what happened · **reel-ability** rating (�
 
 ---
 
+## 2026-07-23 · v0.15 — game-feel boards (`versions/kept_v0.15_gamefeel_boards.html`)
+
+- The Boards tab got the room's game-language: **calm juice, no casino.** Every effect is a one-shot FX flag consumed by the next render — the pattern is 6 flags and ~15 lines of CSS keyframes:
+  - **Deal-in**: on load (and every re-deal after archiving) the 9 cells deal onto the board card-by-card, 45ms apart, dropping in with a slight rotation. 🎬 (open the tab cold — the boards *arrive*)
+  - **Fill stamp**: keeping a moment stamps its photo into the cell with the same scale-punch as the capture card, plus a **gold ring pulse** radiating out. 🎬
+  - **Line sweep**: completing a lucky-board line pulses its three cells in sequence (0/90/180ms) — you can *see* the line being drawn; the closing cell gets stamp + sweep together. 🎬🎬
+  - **The slam**: board completion no longer politely appears — the Complete stamp **slams in** (rotate-scale from above) and the whole board settles with one soft bounce. 🎬🎬 (fill the last cell and don't talk)
+  - **Wild glow**: the wild slot breathes gold on a 3.2s cycle; filling it fires the ring pulse.
+- Cross-board detail: №233 filling both boards stamps the circle cell and sweeps the lucky diagonal in the same frame — the BUG #3 discovery, now visible as choreography.
+- Verified headless: stagger delays (0–360ms deal, 0/90/180 sweep), one-shot consumption (second render is clean), just+linewin combo on the closing cell, wild pulse class, slam+settle, re-deal after archive. No app bugs; one test-regex too strict (the closing cell rightly carries two classes).
+
 ## 2026-07-23 · v0.14 — room betterment (`versions/kept_v0.14_room_betterment.html`) — autonomous pass, standing approval
 
 - **The book/shelf overlap, explained and fixed**: books were based at the shelf slab's *base* instead of its *top* — they intersected the wood by exactly the slab thickness. In the rebuilt bookcase every book sits ON the shelf (base = slab height + 0.1), on a case that's now **2 tiles wide** with side panels, a roof, and ghost slots on the lower shelf for volumes not yet made. 🎬

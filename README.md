@@ -35,5 +35,6 @@ A numbered catalog of life's small joys — "№600. Seeing a full moon." — wh
 | v0.12 | Hop-tween movement (no more warping) + pullable books: click a spine, she walks over, the book slides out, the volume opens |
 | v0.13 | OKLCH-native shading (BUG #8: NaN-black books & trophy chips healed) + fade/stagger volume-fan entrance |
 | v0.14 | Room betterment: multi-tile footprints, big titled bookshelves + trophy display, sofa (sit) & bed (lie down), bedroom zone, soft-fading sheets everywhere |
+| v0.15 | Game-feel boards: deal-in stagger, fill stamps with gold ring, lucky-line sweeps, completion slam + settle, breathing wild slot |
 
 Built by Jaywon (design, decisions, UI sharpening) with an AI pair programmer — 1인 개발, AI와 함께. Private for now.
