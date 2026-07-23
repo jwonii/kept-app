@@ -66,6 +66,16 @@
 - [ ] Boards → 미리보기 minting vote → vote → try voting twice (the polite refusal is charming)
 - [ ] Closing line: "동시성은 외로움의 반대말" / "everyone's moon, your serial number"
 
+## v0.9 — the room becomes a place (`versions/kept_v0.9_room25d.html`)
+**Reel:** "미니미가 드디어 나를 닮았다"
+- [ ] Cold open on the old 1D walk (v0.5 file) → cut to v0.9: tap the BACK corner — she walks into the room, shrinking. Tap front — she walks at the camera
+- [ ] 꾸미기 full makeover on camera: skin → 번헤어 → 안경 → 달 파카 (read the "event — moon keepers" label aloud)
+- [ ] Walk the customized her past the plant (behind) and the cushion (in front) — point at the occlusion
+- [ ] 배치 mode: place a lamp deep in the room (small), same lamp up front (big) — depth in one shot
+- [ ] Pick everything up, redecorate to taste, exit edit mode — "방 꾸미기의 반은 다시 꾸미기"
+- [ ] TEACH beat: show the three lines (translate anchor / scale-by-depth / z-index:y) — "2.5D는 사실 세 줄"
+- [ ] Layer rule beat: "레이어 하나에 변형 하나" with the three nested divs on screen
+
 ## v0.8 — unnumbered moments (`versions/kept_v0.8_unnumbered.html`)
 **Reel:** "당신의 순간이 번호를 얻기 전에"
 - [ ] Catalog → ＋ 만들기 → type "listening to my favorite song on repeat" slowly → №101 surfaces as did-you-mean → say "비슷하지만, 내 건 달라" → **mint anyway**

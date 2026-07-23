@@ -28,5 +28,7 @@ A numbered catalog of life's small joys — "№600. Seeing a full moon." — wh
 | v0.5 | Walking minimi, walk-to-shelf, outfits, synthesized ambient radio (WebAudio) |
 | v0.6 | Event night: live keeper counter, dated stamps, PNG keeper certificates, minting vote |
 | v0.7 | Do-first onboarding, hand-drawn empty states, completed Field Guide |
+| v0.8 | Unnumbered moments: mint-anyway customs, EN/KR did-you-mean, retro-mint №601 payoff |
+| v0.9 | 2.5D room: ground-plane walking with depth, character creator, furniture placement |
 
 Built by Jaywon (design, decisions, UI sharpening) with an AI pair programmer — 1인 개발, AI와 함께. Private for now.

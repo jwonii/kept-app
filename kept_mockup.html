@@ -187,10 +187,36 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:99;op
 .vol:hover{transform:translateY(-10px)}   /* TEACH: the shelf-pull tease. full pull happens on tap */
 .radio{position:absolute;right:36px;top:150px;font-size:30px;cursor:pointer;rotate:-3deg}
 .radio small{display:block;font-size:8.5px;font-weight:800;color:var(--ink-soft);text-align:center;letter-spacing:.06em}
-.minimi{position:absolute;bottom:14px;left:300px;width:44px;transition:left 1.1s cubic-bezier(.35,.1,.3,1)} /* TEACH: walk speed */
+/* v0.9: ground-plane movement. (x,y) anchors the FEET; depth = y drives scale + stacking.
+   TEACH: the entire "2.5D" is three lines — translate anchor, scale-by-depth, z-index:y */
+.minimi{position:absolute;left:300px;top:280px;width:44px;transform:translate(-50%,-100%);
+  transition:left 1.1s cubic-bezier(.35,.1,.3,1),top 1.1s cubic-bezier(.35,.1,.3,1)}
+.mscale{transform-origin:50% 100%;transition:transform 1.1s cubic-bezier(.35,.1,.3,1)} /* scale eases with the walk — she grows as she approaches */
 .minimi svg{width:100%;display:block;animation:breathe 3.2s ease-in-out infinite;transform-origin:50% 100%}
 @keyframes breathe{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.025)}}
 .minimi.flip svg{scale:-1 1}
+.furn{position:absolute;transform:translate(-50%,-100%);cursor:default}
+.furn svg{display:block}
+.room.editing .furn{cursor:pointer;outline:1.5px dashed var(--gold);outline-offset:2px;border-radius:6px}
+.tray{display:none;gap:7px;padding:9px 14px;overflow-x:auto;scrollbar-width:none;border-top:1px solid var(--line)}
+.tray.show{display:flex}
+.furnchip{flex:none;width:52px;height:52px;border:1px solid var(--line);border-radius:10px;background:var(--paper);
+  display:flex;align-items:center;justify-content:center;cursor:pointer;padding:6px}
+.furnchip.on{border-color:var(--gold);background:var(--card)}
+.furnchip svg{width:100%;height:100%}
+.roombtn{font-size:11.5px;font-weight:800;cursor:pointer;user-select:none;color:var(--ink-soft)}
+.roombtn.on{color:var(--gold)}
+/* character creator */
+.dressrow{margin-bottom:13px}
+.dressrow b{font-size:12px;display:block;margin-bottom:7px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft)}
+.dressrow .opts{display:flex;gap:8px;flex-wrap:wrap}
+.swx{width:28px;height:28px;border-radius:50%;cursor:pointer;border:2px solid transparent;box-shadow:inset 0 0 0 1px var(--line)}
+.swx.on{border-color:var(--ink)}
+.optchip{font-size:12px;font-weight:700;border:1px solid var(--line);border-radius:999px;padding:7px 12px;cursor:pointer;background:var(--card);color:var(--ink-soft)}
+.optchip.on{border-color:var(--ink);color:var(--ink)}
+.dresspreview{width:96px;margin:0 auto 14px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 22px}
+.dresspreview svg{width:100%;display:block}
+.dresslabel{font-size:10px;color:var(--ink-faint);text-align:center;margin-top:-6px;padding-bottom:6px}
 /* v0.5: leg swing while walking. transform-box:fill-box is the secret — without it SVG rects rotate around the canvas origin */
 .mm-leg{transform-box:fill-box;transform-origin:50% 8%}
 .minimi.walking .mm-l{animation:stepL .3s linear infinite}
@@ -464,19 +490,18 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:99;op
               <div class="shelfbar"></div>
             </div>
             <div class="radio" onclick="event.stopPropagation();cycleBGM()">📻<small id="bgm">빗소리</small></div>
-            <div class="minimi" id="minimi">
-              <svg viewBox="0 0 44 74">
-                <circle cx="22" cy="14" r="11" fill="#E8C9A8"/>
-                <path d="M11 13a11 11 0 0 1 22 0c0-2-3-9-11-9s-11 7-11 9Z" fill="#2A2118"/>
-                <rect id="mm-body" x="12" y="25" width="20" height="26" rx="7" fill="#C5533F"/>
-                <rect class="mm-leg mm-l" x="15" y="51" width="5.5" height="17" rx="2.5" fill="#3C4763"/>
-                <rect class="mm-leg mm-r" x="23.5" y="51" width="5.5" height="17" rx="2.5" fill="#3C4763"/>
-                <rect x="13" y="68" width="8" height="4" rx="2" fill="#2A2118"/><rect x="22.5" y="68" width="8" height="4" rx="2" fill="#2A2118"/>
-              </svg>
-            </div>
+            <div id="furniture"></div>
+            <div class="minimi" id="minimi"><div class="mscale" id="mscale"></div></div>
           </div>
         </div>
-        <div class="roomcap"><span>tap floor → walk · tap spine → pull a volume</span><span class="outfit" id="outfitchip" onclick="cycleOutfit()">outfit: 여름 셔츠 ↻</span></div>
+        <div class="roomcap">
+          <span>tap floor → walk · spine → volume</span>
+          <span style="display:flex;gap:14px">
+            <span class="roombtn" onclick="openDress()">👕 꾸미기</span>
+            <span class="roombtn" id="editbtn" onclick="toggleEdit()">🪑 배치</span>
+          </span>
+        </div>
+        <div class="tray" id="tray"></div>
       </div>
 
       <div class="sec"><b>All moments</b><span id="count">51 kept</span></div>
@@ -486,6 +511,19 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:99;op
       <button class="btn ghost" onclick="openRecap()">▶ Your July, kept — watch the recap</button>
     </div>
   </section>
+
+  <!-- ================= CHARACTER CREATOR (v0.9) ================= -->
+  <div class="ov" id="dressov" onclick="if(event.target===this)this.classList.remove('show')">
+    <div class="sheet">
+      <div class="grab"></div>
+      <div class="h-big" style="font-size:22px">꾸미기 <span class="kr">make her you</span></div>
+      <div class="dresspreview" id="dresspreview"></div>
+      <div class="dresslabel" id="dresslabel"></div>
+      <div id="dressrows"></div>
+      <button class="btn ink" onclick="document.getElementById('dressov').classList.remove('show')">이걸로 할게요</button>
+      <p class="wallnote">Earned and event outfits are labeled — cosmetics never gate function</p>
+    </div>
+  </div>
 
   <!-- ================= NEW CUSTOM ENTRY (v0.8) ================= -->
   <div class="ov" id="newov" onclick="if(event.target===this)this.classList.remove('show')">
@@ -988,7 +1026,7 @@ function renderRoom(){
 }
 function openVol(i){
   /* v0.5: she walks to the shelf first, then the volume comes down */
-  walkTo(44+i*36,()=>reallyOpenVol(i));
+  walkTo(44+i*36,185,()=>reallyOpenVol(i));
 }
 function reallyOpenVol(i){
   const v=VOLUMES[i];
@@ -1001,32 +1039,113 @@ function reallyOpenVol(i){
       <div class="ph">${art(it.art,k.v)}</div><div class="bandmini" style="background:${it.c}">${it.n}. ${it.en}</div></div>`}).join('');
   document.getElementById('volopen').classList.add('show');
 }
-/* ============================ v0.5: the minimi walks, the radio plays ============================ */
-let walkTimer=null;
-function walkTo(x,then){
+/* ============================ v0.9: the 2.5D room ============================ */
+/* floor plane: y 160 (back, small) → 310 (front, big). depth drives scale + stacking. */
+const FLOOR={y0:160,y1:310,x0:14,x1:506};
+const depthScale=y=>0.72+((y-FLOOR.y0)/(FLOOR.y1-FLOOR.y0))*0.45;
+let MINI={x:300,y:280},walkTimer=null;
+let MINI_CFG={skin:'#E8C9A8',hairStyle:'crop',hairColor:'#2A2118',top:'#C5533F',acc:'none'};
+const SKINS=['#F2D7BC','#E8C9A8','#C89A72','#8D5F43'];
+const HAIRCOLS=['#2A2118','#4A3520','#7A5230','#B8B4AC'];
+const TOPS=[
+  {c:'#C5533F',name:'여름 셔츠',note:'default'},
+  {c:'#3E6B4F',name:'초록 니트',note:'default'},
+  {c:'#C99433',name:'노랑 가디건',note:'default'},
+  {c:'#B0651F',name:'가을 코트 🍂',note:'earned — Autumn board'},
+  {c:'#585A8E',name:'달 파카 🌕',note:'event — moon keepers'},
+];
+const HAIRSTYLES=[['crop','숏컷'],['bob','단발'],['long','긴머리'],['bun','번헤어']];
+const ACCS=[['none','없음'],['glasses','안경'],['cap','캡모자']];
+function minimiSVG(cfg){
+  const hair={
+    crop:`<path d="M11 13a11 11 0 0 1 22 0c0-2-3-9-11-9s-11 7-11 9Z" fill="${cfg.hairColor}"/>`,
+    bob:`<path d="M10 15a12 12 0 0 1 24 0v5q0 3-3 2l-1-5q-8 5-16 0l-1 5q-3 1-3-2Z" fill="${cfg.hairColor}"/>`,
+    long:`<path d="M11 13a11 11 0 0 1 22 0c0-2-3-9-11-9s-11 7-11 9Z" fill="${cfg.hairColor}"/><rect x="7.5" y="11" width="6" height="20" rx="3" fill="${cfg.hairColor}"/><rect x="30.5" y="11" width="6" height="20" rx="3" fill="${cfg.hairColor}"/>`,
+    bun:`<path d="M11 13a11 11 0 0 1 22 0c0-2-3-9-11-9s-11 7-11 9Z" fill="${cfg.hairColor}"/><circle cx="22" cy="4" r="4.2" fill="${cfg.hairColor}"/>`,
+  }[cfg.hairStyle]||'';
+  const acc={
+    none:'',
+    glasses:`<circle cx="17" cy="15.5" r="3.4" fill="none" stroke="#1C1914" stroke-width="1.3"/><circle cx="27" cy="15.5" r="3.4" fill="none" stroke="#1C1914" stroke-width="1.3"/><line x1="20.4" y1="15.5" x2="23.6" y2="15.5" stroke="#1C1914" stroke-width="1.3"/>`,
+    cap:`<path d="M11 11a11 8 0 0 1 22 0v2H11Z" fill="#3C4763"/><rect x="21" y="10" width="15" height="3" rx="1.5" fill="#3C4763"/>`,
+  }[cfg.acc]||'';
+  return `<svg viewBox="0 0 44 74">
+    <circle cx="22" cy="14" r="11" fill="${cfg.skin}"/>
+    ${hair}${acc}
+    <rect x="12" y="25" width="20" height="26" rx="7" fill="${cfg.top}"/>
+    <rect class="mm-leg mm-l" x="15" y="51" width="5.5" height="17" rx="2.5" fill="#3C4763"/>
+    <rect class="mm-leg mm-r" x="23.5" y="51" width="5.5" height="17" rx="2.5" fill="#3C4763"/>
+    <rect x="13" y="68" width="8" height="4" rx="2" fill="#2A2118"/><rect x="22.5" y="68" width="8" height="4" rx="2" fill="#2A2118"/>
+  </svg>`;
+}
+function renderMinimi(){
+  document.getElementById('mscale').innerHTML=minimiSVG(MINI_CFG);
+  applyMiniPos();
+}
+function applyMiniPos(){
   const m=document.getElementById('minimi');
-  const cur=parseFloat(m.style.left||300);
-  if(Math.abs(x-cur)<6){if(then)then();return}
-  m.classList.toggle('flip',x<cur);
+  m.style.left=MINI.x+'px';m.style.top=MINI.y+'px';m.style.zIndex=Math.round(MINI.y);
+  document.getElementById('mscale').style.transform=`scale(${depthScale(MINI.y).toFixed(3)})`;
+}
+function walkTo(x,y,then){
+  x=Math.min(Math.max(x,FLOOR.x0),FLOOR.x1);
+  y=Math.min(Math.max(y,FLOOR.y0),FLOOR.y1);
+  const m=document.getElementById('minimi');
+  if(Math.abs(x-MINI.x)<6&&Math.abs(y-MINI.y)<6){if(then)then();return}
+  m.classList.toggle('flip',x<MINI.x);
   m.classList.add('walking');
-  m.style.left=x+'px';
+  MINI={x,y};applyMiniPos();
   document.getElementById('room').scrollTo({left:Math.max(0,x-150),behavior:'smooth'});
   clearTimeout(walkTimer);
   walkTimer=setTimeout(()=>{m.classList.remove('walking');if(then)then()},1120);
 }
-const OUTFITS=[
-  {name:'여름 셔츠',body:'#C5533F',legs:'#3C4763',note:'default'},
-  {name:'가을 코트 🍂',body:'#B0651F',legs:'#4A3A2A',note:'earned — Autumn board'},
-  {name:'달 파카 🌕',body:'#585A8E',legs:'#2E3050',note:'event — moon keepers only'},
-];
-let outfitIx=0;
-function cycleOutfit(){
-  outfitIx=(outfitIx+1)%OUTFITS.length;
-  const o=OUTFITS[outfitIx];
-  document.getElementById('mm-body').setAttribute('fill',o.body);
-  document.querySelectorAll('.mm-leg').forEach(l=>l.setAttribute('fill',o.legs));
-  document.getElementById('outfitchip').textContent='outfit: '+o.name+' ↻';
-  toast('👕 '+o.name+' · '+o.note);
+/* furniture */
+const FURN_KIND={
+  rug:{label:'러그',w:130,svg:c=>`<svg viewBox="0 0 130 42"><ellipse cx="65" cy="21" rx="62" ry="18" fill="${c||'#C9A9A0'}" opacity=".75"/><ellipse cx="65" cy="21" rx="46" ry="12" fill="none" stroke="rgba(28,25,20,.25)" stroke-width="1.6"/></svg>`},
+  plant:{label:'화분',w:38,svg:()=>`<svg viewBox="0 0 38 56"><path d="M19 30q-9-8-14-2 6 7 14 4 8 3 14-4-5-6-14 2Z" fill="#4E7A54"/><path d="M19 32q-1-12 0-20" stroke="#3E6B4F" stroke-width="2.4" fill="none"/><path d="M19 16q6-6 10-4M19 22q-7-6-11-3" stroke="#4E7A54" stroke-width="2.2" fill="none"/><path d="M11 36h16l-2.5 16h-11Z" fill="#B0651F"/></svg>`},
+  lamp:{label:'조명',w:30,svg:()=>`<svg viewBox="0 0 30 62"><path d="M6 4h18l-4 12H10Z" fill="#F0C878"/><ellipse cx="15" cy="4" rx="9" ry="2.4" fill="#E8B860"/><rect x="13.6" y="16" width="2.8" height="38" fill="#5A4632"/><ellipse cx="15" cy="57" rx="9" ry="2.6" fill="#5A4632"/><circle cx="15" cy="12" r="12" fill="#F5C871" opacity=".18"/></svg>`},
+  cushion:{label:'쿠션',w:36,svg:c=>`<svg viewBox="0 0 36 22"><rect x="1" y="2" width="34" height="18" rx="8" fill="${c||'#7A8FB0'}"/><path d="M4 11h28" stroke="rgba(255,255,255,.35)" stroke-width="1.6"/></svg>`},
+  table:{label:'테이블',w:66,svg:()=>`<svg viewBox="0 0 66 40"><ellipse cx="33" cy="12" rx="31" ry="9" fill="#B98A5E"/><ellipse cx="33" cy="10" rx="31" ry="9" fill="#D2A470"/><rect x="8" y="16" width="4" height="20" fill="#8A5F3C"/><rect x="54" y="16" width="4" height="20" fill="#8A5F3C"/></svg>`},
+};
+let FURN=[{kind:'rug',x:290,y:270},{kind:'plant',x:56,y:238}];
+let editMode=false,selKind='cushion';
+function renderFurniture(){
+  document.getElementById('furniture').innerHTML=FURN.map((f,i)=>{
+    const k=FURN_KIND[f.kind],s=depthScale(f.y);
+    const z=f.kind==='rug'?5:Math.round(f.y);
+    return `<div class="furn" data-i="${i}" style="left:${f.x}px;top:${f.y}px;z-index:${z}"><div style="width:${Math.round(k.w*s)}px">${k.svg()}</div></div>`;
+  }).join('');
+}
+function toggleEdit(){
+  editMode=!editMode;
+  document.getElementById('editbtn').classList.toggle('on',editMode);
+  document.getElementById('room').classList.toggle('editing',editMode);
+  const tray=document.getElementById('tray');
+  tray.classList.toggle('show',editMode);
+  if(editMode){
+    tray.innerHTML=Object.entries(FURN_KIND).map(([k,v])=>
+      `<div class="furnchip ${k===selKind?'on':''}" onclick="selKind='${k}';toggleEditTray()">${v.svg()}</div>`).join('');
+    toast('배치 모드 — tap the floor to place, tap furniture to pick up');
+  }
+}
+function toggleEditTray(){
+  document.querySelectorAll('.furnchip').forEach((c,i)=>c.classList.toggle('on',Object.keys(FURN_KIND)[i]===selKind));
+}
+/* character creator */
+function openDress(){
+  renderDress();
+  document.getElementById('dressov').classList.add('show');
+}
+function setCfg(k,v){MINI_CFG[k]=v;renderMinimi();renderDress()}
+function renderDress(){
+  document.getElementById('dresspreview').innerHTML=minimiSVG(MINI_CFG);
+  const top=TOPS.find(t=>t.c===MINI_CFG.top);
+  document.getElementById('dresslabel').textContent=top?top.name+' · '+top.note:'';
+  document.getElementById('dressrows').innerHTML=
+    `<div class="dressrow"><b>피부 skin</b><div class="opts">${SKINS.map(c=>`<span class="swx ${MINI_CFG.skin===c?'on':''}" style="background:${c}" onclick="setCfg('skin','${c}')"></span>`).join('')}</div></div>
+     <div class="dressrow"><b>헤어 hair</b><div class="opts">${HAIRSTYLES.map(([k,l])=>`<span class="optchip ${MINI_CFG.hairStyle===k?'on':''}" onclick="setCfg('hairStyle','${k}')">${l}</span>`).join('')}</div></div>
+     <div class="dressrow"><b>머리색 color</b><div class="opts">${HAIRCOLS.map(c=>`<span class="swx ${MINI_CFG.hairColor===c?'on':''}" style="background:${c}" onclick="setCfg('hairColor','${c}')"></span>`).join('')}</div></div>
+     <div class="dressrow"><b>옷 top</b><div class="opts">${TOPS.map(t=>`<span class="swx ${MINI_CFG.top===t.c?'on':''}" style="background:${t.c}" title="${t.name}" onclick="setCfg('top','${t.c}')"></span>`).join('')}</div></div>
+     <div class="dressrow"><b>소품 extra</b><div class="opts">${ACCS.map(([k,l])=>`<span class="optchip ${MINI_CFG.acc===k?'on':''}" onclick="setCfg('acc','${k}')">${l}</span>`).join('')}</div></div>`;
 }
 /* ambient radio: no audio files — synthesized. TEACH: filtered noise IS rain. */
 let AC=null,bgmStop=null,bgmIx=0;
@@ -1082,9 +1201,18 @@ function cycleBGM(){
 }
 document.addEventListener('DOMContentLoaded',()=>{
   document.getElementById('room').addEventListener('click',e=>{
+    const f=e.target.closest('.furn');
     const inner=document.getElementById('roominner').getBoundingClientRect();
-    const x=Math.min(Math.max(e.clientX-inner.left-22,10),500);
-    walkTo(x);   /* TEACH: the walk — one transition + leg swing, no physics engine */
+    const x=e.clientX-inner.left, y=e.clientY-inner.top;
+    if(editMode){
+      if(f){FURN.splice(+f.dataset.i,1);renderFurniture();toast('집어 들었어요');return}
+      if(y>=FLOOR.y0-8){
+        FURN.push({kind:selKind,x:Math.min(Math.max(x,FLOOR.x0),FLOOR.x1),y:Math.min(Math.max(y,FLOOR.y0),FLOOR.y1)});
+        renderFurniture();
+      }
+      return;
+    }
+    if(y>=FLOOR.y0-30)walkTo(x,y);  /* TEACH: wall taps ignored; the floor is the world */
   });
 });
 function renderTimeline(){
@@ -1308,7 +1436,7 @@ function voteMint(i){
   toast('Vote recorded — the winner mints as №601 when the board completes');
 }
 /* ============================ init ============================ */
-document.addEventListener('DOMContentLoaded',()=>{renderToday();renderChips();renderCat();renderBoards();renderRoom();renderMints()});
+document.addEventListener('DOMContentLoaded',()=>{renderToday();renderChips();renderCat();renderBoards();renderRoom();renderMints();renderMinimi();renderFurniture()});
 </script>
 </body>
 </html>

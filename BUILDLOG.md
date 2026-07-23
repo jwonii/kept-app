@@ -6,6 +6,14 @@ Format per entry: date · version · what happened · **reel-ability** rating (�
 
 ---
 
+## 2026-07-23 · v0.9 — the room becomes a place (`versions/kept_v0.9_room25d.html`)
+
+- **Ground-plane movement**: tap anywhere on the floor and she walks there — x *and* depth. She shrinks toward the back wall (0.72×) and grows toward the front (1.17×), passing behind and in front of furniture via depth stacking. The entire "2.5D" trick is three lines, marked TEACH in the source: feet-anchored translate, scale-by-depth, `z-index = y`. 🎬🎬 (film: tap far corner → she walks *into* the room getting smaller; tap front → she walks at the camera)
+- **The character creator (꾸미기)**: layered SVG generator — 4 skin tones × 4 hair styles (숏컷/단발/긴머리/번헤어) × 4 hair colors × 5 tops × accessories (안경/캡모자). Live preview, and the earned/event outfits carry their labels ("가을 코트 🍂 earned — Autumn board"). This is the "nobody will think of it as themselves" fix: identification through choices. 🎬🎬 (film a full makeover, then walk her around as *you*)
+- **Furniture placement (배치)**: edit mode opens a tray — rug, plant, floor lamp, cushion, low table — tap the floor to place at that exact spot with correct depth scale, tap furniture to pick it up. Rugs always render under everything; she walks behind the plant and in front of the cushion. The room economy now has its canvas. 🎬
+- **Design note worth teaching (not a bug — designed around it preemptively)**: three transforms had to coexist — position, depth scale, breathe/flip — and CSS transforms on one element clobber each other. Solution: three nested layers, one transform each (`.minimi` position / `.mscale` depth / `svg` breathe+flip). "레이어 하나에 변형 하나" is the on-camera rule of thumb.
+- Engine passed headless tests first try: clamped walks, distinct hair layers, furniture z-order, creator state. 3D formally deferred per decision — this is the 2.5D bet, and it already feels inhabited.
+
 ## 2026-07-23 · v0.8 — unnumbered moments (`versions/kept_v0.8_unnumbered.html`)
 
 - **The shower-thought feature, working end-to-end.** Catalog → "＋ 나만의 순간 만들기": pick a family, name the moment, live "did you mean" suggestions appear as you type — and **"mint anyway" is never blocked** (locked decision: suggestions advise, publicization is the only gated step). The custom card renders with a **blank number slot — №___** — in a family-generated color, fully keepable, circle-only, never on public walls or official boards. 🎬🎬
