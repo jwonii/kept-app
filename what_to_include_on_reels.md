@@ -66,6 +66,14 @@
 - [ ] Boards → 미리보기 minting vote → vote → try voting twice (the polite refusal is charming)
 - [ ] Closing line: "동시성은 외로움의 반대말" / "everyone's moon, your serial number"
 
+## v0.7 — the first minute (`versions/kept_v0.7_onboarding.html`)
+**Reel:** "온보딩이 곧 첫 기록"
+- [ ] ONE UNBROKEN TAKE, stopwatch overlay optional: open app → "오늘 뭘 savor 했나요?" → tap №128 → sample → note → 담기 → stamp → overview card. Under a minute
+- [ ] Point at the fine print: "everything unlocked from day one — nothing is time-gated" (this was a real design argument; tell it)
+- [ ] Search "zzz" → the wobbly pencil doodle empty state ("그 № 는 아직 없어요")
+- [ ] Field Guide: scroll the full map + the 48-swatch strip
+- [ ] Callback line: "튜토리얼을 스킵하고 싶게 만들지 말고, 튜토리얼이 곧 앱이게 하라"
+
 ## v0.3 — recap + real story cards (`versions/kept_v0.3_recap.html`)
 **Reel:** "목업이 진짜 PNG를 뱉는다"
 - [ ] Room → "Your July, kept" → recap plays (card ↔ photo beats, progress segments)

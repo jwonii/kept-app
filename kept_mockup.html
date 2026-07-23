@@ -85,10 +85,6 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:99;op
 .print .ph{overflow:hidden;position:relative}
 .print svg{width:100%;height:100%;display:block}
 /* ---------- Today ---------- */
-.firstrun{margin-top:14px;border:1px dashed var(--line);border-radius:14px;padding:14px 15px;background:var(--card)}
-.firstrun b{font-size:14px}
-.firstrun p{font-size:12px;color:var(--ink-soft);margin:4px 0 10px}
-.firstrun .chips{display:flex;gap:7px;flex-wrap:wrap}
 .nudge{margin-top:16px;border-radius:14px;padding:14px 16px;display:flex;gap:12px;align-items:center;background:var(--card);
   border:1px solid var(--line);box-shadow:var(--lift);cursor:pointer;rotate:calc(var(--tilt) * -0.5)}
 .nudge .ico{width:36px;height:36px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:17px;background:var(--paper);border:1px solid var(--line)}
@@ -213,6 +209,28 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:99;op
 .mintrow .mbar b{display:block;height:100%;background:var(--gold);border-radius:5px;transition:width .5s}
 .mintrow .mv{font-size:10.5px;color:var(--ink-faint);font-weight:700;margin-top:4px}
 .mintrow.voted{border-color:var(--gold)}
+/* v0.7: do-first onboarding */
+.onb{position:absolute;inset:0;z-index:90;background:var(--paper);display:flex;flex-direction:column;justify-content:center;padding:36px 28px;gap:8px}
+.onb.gone{display:none}
+.onb .wordmark{font-size:44px;font-weight:800;letter-spacing:-.04em}
+.onb .wordmark i{font-style:normal;color:var(--gold)}
+.onb h2{font-size:24px;font-weight:800;letter-spacing:-.02em;line-height:1.25;margin-top:18px}
+.onb p{font-size:13.5px;color:var(--ink-soft);line-height:1.5;margin:6px 0 20px}
+.onb .chips{display:flex;flex-wrap:wrap;gap:9px;padding:0}
+.onb .chip{font-size:13px;padding:10px 15px}
+.onb .skip{margin-top:26px;font-size:12px;color:var(--ink-faint);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.onb .fine{position:absolute;bottom:24px;left:28px;right:28px;font-size:10.5px;color:var(--ink-faint)}
+.overview{margin-top:14px;border:1px solid var(--line);border-radius:14px;padding:14px 15px;background:var(--card);box-shadow:var(--lift);rotate:calc(var(--tilt) * -0.4)}
+.overview b{font-size:13.5px}
+.overview p{font-size:12px;color:var(--ink-soft);margin-top:4px;line-height:1.5}
+.overview .x{float:right;cursor:pointer;color:var(--ink-faint);font-weight:800}
+/* v0.7: hand-drawn empty state */
+.empty{padding:34px 20px;text-align:center;color:var(--ink-soft)}
+.empty svg{width:90px;height:90px;margin:0 auto 10px;display:block;opacity:.75}
+.empty b{font-size:14px;display:block}
+.empty span{font-size:12px;color:var(--ink-faint)}
+.fg-swatches{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;margin:10px 0 4px}
+.fg-swatches i{aspect-ratio:1;border-radius:3px;display:block}
 .roomcap{padding:11px 16px;display:flex;justify-content:space-between;font-size:11.5px;color:var(--ink-faint)}
 /* volume-open overlay */
 .volopen{position:absolute;inset:0;z-index:60;background:color-mix(in oklab,var(--paper) 55%,transparent);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px}
@@ -331,16 +349,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:99;op
       <div class="eyebrow">Wednesday, July 23 · 7월 23일 수요일</div>
       <div class="h-big">Today <span class="kr">오늘 <span style="cursor:pointer" onclick="openFG()">ⓘ</span></span></div>
 
-      <div class="firstrun" id="firstrun">
-        <b>오늘 뭘 savor 했나요?</b>
-        <p>Your walkthrough is your first keep. Pick an easy one — there are 149 more to find.</p>
-        <div class="chips">
-          <span class="chip" onclick="openCapture(128)">№128 커피</span>
-          <span class="chip" onclick="openCapture(44)">№44 이불</span>
-          <span class="chip" onclick="openCapture(411)">№411 산책</span>
-          <span class="chip" onclick="openCapture(101)">№101 노래</span>
-        </div>
-      </div>
+      <div id="overview-slot"></div>
 
       <div class="nudge" onclick="openDetail(386)">
         <div class="ico">🌧</div>
@@ -560,8 +569,27 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:99;op
       <div class="item"><i>▦</i><div><b>Boards</b><span>Feasibility-guaranteed 3×3s. Finish → the board waits, stamped, until someone deals the next.</span></div></div>
       <div class="item"><i>🌕</i><div><b>Event nights</b><span>Full moons, first snow, rain ending — everyone nudged at once; dated stamps + keeper counts.</span></div></div>
       <div class="item"><i>🏠</i><div><b>The room</b><span>Shelf volumes you curate, trophies you earn, a minimi who lives there. Function is free forever.</span></div></div>
-      <p class="wallnote">The 300-color wall lives in versions/kept_v0.1_colors.html</p>
+      <div class="item"><i>🎞</i><div><b>Recaps & story cards</b><span>Monthly reel-format recaps; any keep exports as a real 9:16 card. Certificates for event keepers.</span></div></div>
+      <div class="item"><i>⚒</i><div><b>Minting</b><span>Global boards mint new numbers by community vote. Founding keepers are credited forever.</span></div></div>
+      <div class="fg-swatches" id="fg-sw"></div>
+      <p class="wallnote">48 of the 300 generated colors · full bloom in versions/kept_v0.1_colors.html · TEACH comments live in this file's source</p>
     </div>
+  </div>
+
+  <!-- ================= DO-FIRST ONBOARDING (v0.7) ================= -->
+  <div class="onb" id="onb">
+    <div class="wordmark">kept<i>.</i></div>
+    <h2>오늘 뭘 savor 했나요?<br>What did you savor today?</h2>
+    <p>This is the whole walkthrough: keep one small moment. Here are five easy ones.</p>
+    <div class="chips">
+      <span class="chip" onclick="pickOnb(128)">№128 아침 첫 커피</span>
+      <span class="chip" onclick="pickOnb(44)">№44 새 이불</span>
+      <span class="chip" onclick="pickOnb(411)">№411 목적지 없는 산책</span>
+      <span class="chip" onclick="pickOnb(101)">№101 딱 맞는 노래</span>
+      <span class="chip" onclick="pickOnb(274)">№274 연속 초록불</span>
+    </div>
+    <div class="skip" onclick="skipOnb()">둘러보기만 할게요 · just looking</div>
+    <div class="fine">Shows once in the real app · everything is unlocked from day one — nothing is time-gated</div>
   </div>
 
   <div class="toast" id="toast"></div>
@@ -724,12 +752,13 @@ function renderChips(){
 function renderCat(){
   const q=(document.getElementById('q').value||'').toLowerCase();
   const list=ITEMS.filter(i=>(state.fam==='all'||i.f===state.fam)&&(!q||i.en.toLowerCase().includes(q)||i.kr.includes(q)||String(i.n).includes(q)));
-  document.getElementById('catlist').innerHTML=list.map(i=>`
+  document.getElementById('catlist').innerHTML=list.length?list.map(i=>`
     <div class="crow" onclick="openDetail(${i.n})">
       <div class="num" style="background:${i.c}">${i.n}</div>
       <div class="tx"><b>${i.en}</b><i>${i.kr}</i><span>${FAM[i.f].name} · ${i.keep} keepers</span>${i.feas?`<div class="feas">◉ ${i.feas}</div>`:''}</div>
       <div class="right"><div class="rar">${RAR[i.rar]}</div>${i.mine?'<div class="kept">✓</div>':''}</div>
-    </div>`).join('');
+    </div>`).join('')
+    :`<div class="empty">${doodleEmpty()}<b>그 № 는 아직 없어요</b><span>No entry matches — maybe it's waiting to be minted. Suggest it.</span></div>`;
 }
 /* ============================ detail ============================ */
 function openDetail(n){
@@ -1002,12 +1031,43 @@ function saveCap(){
   document.getElementById('certbtn').style.display=keep.event?'flex':'none';
   window._lastKeep=keep;
   setStep(3);renderCat();renderTimeline();renderToday();
-  document.getElementById('firstrun')?.remove();
 }
 function setStep(s){[1,2,3].forEach(i=>document.getElementById('st'+i).classList.toggle('on',i===s))}
 function closeCap(){document.getElementById('capov').classList.remove('show')}
-function finishCap(){closeCap();showScreen('scr-room');toast('№'+cap.n+' kept · '+(46+keeps.length)+' in your index')}
-function openFG(){document.getElementById('fgov').classList.add('show')}
+function finishCap(){
+  closeCap();
+  if(onbFirst){onbFirst=false;showScreen('scr-today');showOverview();
+    toast('Kept. Your first. 149 more to find.');return}
+  showScreen('scr-room');toast('№'+cap.n+' kept · '+(46+keeps.length)+' in your index');
+}
+/* ============================ v0.7: do-first onboarding ============================ */
+let onbFirst=false;
+function pickOnb(n){document.getElementById('onb').classList.add('gone');onbFirst=true;openCapture(n)}
+function skipOnb(){document.getElementById('onb').classList.add('gone');toast('둘러보세요 — ⓘ Field Guide가 지도예요')}
+function showOverview(){
+  document.getElementById('overview-slot').innerHTML=
+    `<div class="overview"><span class="x" onclick="this.parentElement.remove()">×</span>
+      <b>That's the whole loop.</b>
+      <p>There are also <b>boards</b> to fill, <b>circles</b> for the few people who care, and a <b>room</b> where everything you keep lives. The <span style="cursor:pointer;font-weight:700" onclick="openFG()">ⓘ Field Guide</span> maps all of it.</p></div>`;
+}
+/* v0.7: hand-drawn empty state (squiggly pencil doodle, wobble on purpose) */
+function doodleEmpty(){
+  return `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+    <path d="M24 30 q 2 -3 5 -2 l 44 -1 q 4 0 4 4 l 1 36 q 0 4 -4 4 l -44 1 q -4 1 -5 -3 l -2 -35 q -0 -3 1 -4 z" opacity=".8"/>
+    <path d="M33 44 q 8 -6 16 0 M56 42 q 6 -4 11 1" opacity=".6"/>
+    <path d="M38 60 q 11 7 24 -1" opacity=".6"/>
+    <path d="M70 74 l 9 9 M70 83 l 9 -9" opacity=".45"/>
+  </svg>`;
+}
+function openFG(){
+  document.getElementById('fgov').classList.add('show');
+  const s=document.getElementById('fg-sw');
+  if(s&&!s.innerHTML){
+    let out='';
+    Object.keys(FAM).forEach(k=>{for(let i=0;i<6;i++)out+=`<i style="background:${colorOf(100+i*37+k.length*7,k)}"></i>`});
+    s.innerHTML=out;
+  }
+}
 /* ============================ recap player (v0.3) ============================ */
 let rBeats=[],rIdx=0,rPlaying=false,rTimer=null;
 function openRecap(){

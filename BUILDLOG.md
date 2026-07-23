@@ -6,6 +6,15 @@ Format per entry: date · version · what happened · **reel-ability** rating (�
 
 ---
 
+## 2026-07-23 (overnight) · v0.7 — the first minute (`versions/kept_v0.7_onboarding.html`)
+
+- **Do-first onboarding**: the app now opens onto one full-screen question — "오늘 뭘 savor 했나요?" — five easy numbers, one tap → straight into the capture flow → your first stamp → back on Today with a single dismissible overview card ("there are also boards, circles, and your room — ⓘ Field Guide"). The walkthrough IS the first keep; ~40 seconds start to stamp. Per the locked decision: **nothing is time-gated** — the fine print on the onboarding screen says so explicitly. 🎬🎬 (film the whole first minute in one unbroken take — that's the reel)
+- **"Just looking" path** respected: skip → full app, Field Guide as the map.
+- **Illustrated empty states begin**: search for a moment that doesn't exist → a hand-drawn pencil-doodle card ("그 № 는 아직 없어요 — maybe it's waiting to be minted"). The doodle is deliberately wobbly SVG — the "a human drew this" signal. More of these are exactly the kind of UI work reserved for Jaywon's sharpening pass. 🎬
+- **Field Guide completed**: recaps/story cards, minting, and a live 48-swatch strip of the generated palette (6 per family) now included — the in-app map for evaluators, per the "people need features to evaluate" decision.
+- Cleanup: removed the old inline first-run card (superseded by the overlay) and its dead CSS.
+- No new bugs this round; the onboarding flow logic passed headless tests first try (pick → aimed capture → keep → overview routing).
+
 ## 2026-07-23 (overnight) · v0.6 — event night (`versions/kept_v0.6_event_night.html`)
 
 - **Event-night mode**, demoable on command: tap "▶ demo: make tonight the full moon" on Today. The moon nudge goes live (pulsing dot), the invitation swaps to №600 with a **keeper counter that ticks upward in real time** (+1–3 every ~1.7s) — the "3,241 people are looking at the same moon right now" feeling, on screen. 🎬🎬 (film the counter climbing; don't narrate over it, let it tick)
