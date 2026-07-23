@@ -1,10 +1,18 @@
 # Kept — Build Log
 
-*Every real decision, bug, and before/after — stamped with its version. This file doubles as the reel shot list (see reels_plan.md §Production system). Newest entries on top.*
+*Every real decision, bug, and before/after — stamped with its version. This file doubles as the reel shot list (see reels_plan.md §Production system and what_to_include_on_reels.md for per-version shot checklists). Newest entries on top.*
 
 Format per entry: date · version · what happened · **reel-ability** rating (🎬 = filmable story).
 
 ---
+
+## 2026-07-23 (overnight) · v0.3 — recap player + real PNG story cards (`versions/kept_v0.3_recap.html`)
+
+- Ported the reel-format recap player into the paper UI: color-card beat (1.1s) ↔ photo beat (1.5s), segmented progress bars, tap to play/pause, loops. Built from the newest 5 keeps, so the recap changes as you capture. 🎬 (film the same recap before/after keeping a new moment — it re-edits itself)
+- **The story-card export is real.** Not a mockup toast: a 1080×1920 canvas renders the entry color, the rasterized artwork in a white print frame, the wrapped EN title + KR subtitle, your note in quotes, the `kept.` wordmark + date — and downloads an actual PNG. Pipeline: SVG string → Blob URL → Image → canvas → PNG. 🎬🎬 (tap → real file appears in Downloads → open it full screen; "the mockup exports real story cards")
+- Wrote a word-wrap routine for canvas (canvas has no native text wrapping). Verified headlessly: longest catalog title (№415, 11 words) wraps to 3 lines and never collides with the note zone.
+- Design constraint logged: `ctx.font` falls back to system sans when Pretendard isn't installed — real app embeds the font, mockup accepts the fallback.
+- No bugs this round; the risky part (SVG→canvas tainting) didn't bite because our SVGs are self-contained blobs, no external refs. Noted for the reel: *this exact pipeline is what the iOS app does with AVFoundation instead.*
 
 ## 2026-07-23 · v0.2 — GREENLIGHT & the paper rebuild begins
 

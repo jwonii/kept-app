@@ -258,6 +258,26 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:99;op
 .fg .item i{font-style:normal;flex:none;width:26px;text-align:center;font-size:15px}
 .fg .item b{font-size:13.5px;display:block}
 .fg .item span{font-size:12px;color:var(--ink-soft);line-height:1.45}
+/* ---------- recap player (v0.3) ---------- */
+.rwrap{margin:6px 0 4px}
+.rplayer{position:relative;aspect-ratio:9/15;border-radius:14px;overflow:hidden;background:#0E0C09;cursor:pointer;box-shadow:var(--lift)}
+.rbeat{position:absolute;inset:0;opacity:0;transition:opacity .5s ease}
+.rbeat.on{opacity:1}
+.rbeat .ph{position:absolute;inset:0}
+.rbeat .ph svg{width:100%;height:100%}
+.rbeat.cardb{display:flex;align-items:center;padding:24px}
+.rbeat.cardb .bandtext{font-size:26px}
+.rbeat.cardb .bandkr{font-size:14px;margin-top:8px}
+.rsegs{position:absolute;top:10px;left:12px;right:12px;display:flex;gap:4px;z-index:5}
+.rsegs i{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.26);overflow:hidden}
+.rsegs i b{display:block;height:100%;width:0;background:#fff;border-radius:3px}
+.rbig{position:absolute;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;background:rgba(10,8,5,.35);transition:opacity .3s}
+.rbig.hide{opacity:0;pointer-events:none}
+.rbig i{font-style:normal;width:58px;height:58px;border-radius:50%;background:rgba(245,241,232,.95);color:#1C1914;display:flex;align-items:center;justify-content:center;font-size:20px;padding-left:4px}
+.cardprev{display:none;margin:12px auto 4px;width:150px}
+.cardprev.show{display:block}
+.cardprev img{width:100%;display:block}
+.cardprev .cap{text-align:center;font-size:10.5px;color:var(--ink-faint);padding-top:6px;font-weight:600}
 /* ---------- tabbar ---------- */
 .tabbar{position:absolute;left:0;right:0;bottom:0;height:84px;z-index:50;display:flex;justify-content:space-around;align-items:flex-start;
   padding:10px 6px 0;background:linear-gradient(to top,var(--paper) 72%,transparent);border-top:0}
@@ -434,9 +454,28 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:99;op
     </div>
     <div class="timeline" id="timeline"></div>
     <div class="pad">
-      <button class="btn ghost" onclick="toast('Recap player ports over in v0.3 — see versions/kept_v0.0.html for the working one')">▶ Your July, kept — watch the recap</button>
+      <button class="btn ghost" onclick="openRecap()">▶ Your July, kept — watch the recap</button>
     </div>
   </section>
+
+  <!-- ================= RECAP (v0.3) ================= -->
+  <div class="ov" id="recapov" onclick="if(event.target===this)closeRecap()">
+    <div class="sheet">
+      <div class="grab"></div>
+      <div class="h-big" style="font-size:22px">July, kept. <span class="kr">7월의 기록</span></div>
+      <div class="subnote" style="font-size:12px;color:var(--ink-soft);margin:2px 0 12px" id="rmeta"></div>
+      <div class="rwrap"><div class="rplayer" id="rplayer" onclick="toggleRecap()">
+        <div class="rsegs" id="rsegs"></div>
+        <div class="rbig" id="rbig"><i>▶</i></div>
+      </div></div>
+      <div style="display:flex;flex-direction:column;gap:9px;margin-top:12px">
+        <button class="btn ink" onclick="event.stopPropagation();saveStoryCard()">Save story card · PNG</button>
+        <button class="btn ghost" onclick="event.stopPropagation();toast('Shared a 9:16 story (mockup) — free, small wordmark')">Share to Stories</button>
+      </div>
+      <div class="cardprev" id="cardprev"><div class="print"><img alt="story card"></div><div class="cap">saved — this is the real PNG</div></div>
+      <p class="wallnote">Recaps are free · videos render on-device in the real app</p>
+    </div>
+  </div>
 
   <!-- ================= CAPTURE ================= -->
   <div class="ov" id="capov" onclick="if(event.target===this)closeCap()">
@@ -760,6 +799,85 @@ function setStep(s){[1,2,3].forEach(i=>document.getElementById('st'+i).classList
 function closeCap(){document.getElementById('capov').classList.remove('show')}
 function finishCap(){closeCap();showScreen('scr-room');toast('№'+cap.n+' kept · '+(46+keeps.length)+' in your index')}
 function openFG(){document.getElementById('fgov').classList.add('show')}
+/* ============================ recap player (v0.3) ============================ */
+let rBeats=[],rIdx=0,rPlaying=false,rTimer=null;
+function openRecap(){
+  const pl=document.getElementById('rplayer');
+  pl.querySelectorAll('.rbeat').forEach(b=>b.remove());
+  rBeats=[];
+  const ms=keeps.slice(0,5);
+  document.getElementById('rmeta').textContent=ms.length+' moments · '+(ms.length*2.6|0)+' seconds · made automatically';
+  ms.forEach(k=>{
+    const it=byN(k.n);
+    rBeats.push({html:`<div class="rbeat cardb" style="background:${it.c}"><div><div class="bandtext">${it.n}. ${it.en}</div><div class="bandkr">${it.kr}</div></div></div>`,dur:1100});
+    rBeats.push({html:`<div class="rbeat"><div class="ph">${art(it.art,k.v,false)}</div></div>`,dur:1500});
+  });
+  document.getElementById('rsegs').innerHTML=rBeats.map(()=>'<i><b></b></i>').join('');
+  rBeats.forEach(b=>pl.insertAdjacentHTML('beforeend',b.html));
+  rIdx=0;rPlaying=false;
+  document.getElementById('rbig').classList.remove('hide');
+  document.getElementById('cardprev').classList.remove('show');
+  paintR();
+  document.getElementById('recapov').classList.add('show');
+}
+function paintR(){
+  document.querySelectorAll('#rplayer .rbeat').forEach((b,i)=>b.classList.toggle('on',i===rIdx));
+  document.querySelectorAll('#rsegs i b').forEach((s,i)=>{s.style.transition='none';s.style.width=i<rIdx?'100%':'0%'});
+}
+function stepR(){
+  if(!rPlaying)return;
+  paintR();
+  const seg=document.querySelectorAll('#rsegs i b')[rIdx];
+  if(seg)requestAnimationFrame(()=>{seg.style.transition=`width ${rBeats[rIdx].dur}ms linear`;seg.style.width='100%'});
+  rTimer=setTimeout(()=>{rIdx++;if(rIdx>=rBeats.length){rIdx=0;document.querySelectorAll('#rsegs i b').forEach(s=>{s.style.transition='none';s.style.width='0%'})}stepR()},rBeats[rIdx].dur);
+}
+function toggleRecap(){rPlaying=!rPlaying;document.getElementById('rbig').classList.toggle('hide',rPlaying);if(rPlaying)stepR();else clearTimeout(rTimer)}
+function closeRecap(){rPlaying=false;clearTimeout(rTimer);document.getElementById('recapov').classList.remove('show')}
+/* story card: real 1080x1920 PNG via canvas.
+   TEACH: this is the whole export pipeline — svg → Image → canvas → PNG. */
+function wrapText(ctx,text,x,y,maxW,lh){
+  const words=text.split(' ');let line='',yy=y;
+  for(const w of words){
+    const t=line?line+' '+w:w;
+    if(ctx.measureText(t).width>maxW&&line){ctx.fillText(line,x,yy);line=w;yy+=lh}
+    else line=t;
+  }
+  if(line)ctx.fillText(line,x,yy);
+  return yy;
+}
+async function saveStoryCard(){
+  const k=keeps[0],it=byN(k.n);
+  const cv=document.createElement('canvas');cv.width=1080;cv.height=1920;
+  const ctx=cv.getContext('2d');
+  ctx.fillStyle=it.c;ctx.fillRect(0,0,1080,1920);
+  // art panel (top) — rasterize the portrait SVG
+  const svg=art(it.art,k.v,false);
+  const img=new Image();
+  const url=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));
+  await new Promise((res,rej)=>{img.onload=res;img.onerror=rej;img.src=url});
+  ctx.drawImage(img,60,120,960,900);URL.revokeObjectURL(url);
+  ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=14;ctx.strokeRect(60,120,960,900);
+  // the band text
+  ctx.fillStyle='rgba(16,13,9,.93)';
+  ctx.font='800 92px -apple-system, Helvetica, Pretendard, sans-serif';
+  const yEnd=wrapText(ctx,`${it.n}. ${it.en}`,80,1220,920,104);
+  ctx.font='650 52px Pretendard, -apple-system, sans-serif';
+  ctx.fillStyle='rgba(16,13,9,.72)';
+  wrapText(ctx,it.kr,80,yEnd+110,920,62);
+  if(k.note&&k.note!=='(no note)'){
+    ctx.font='400 40px Pretendard, -apple-system, sans-serif';ctx.fillStyle='rgba(16,13,9,.6)';
+    wrapText(ctx,'“'+k.note+'”',80,1650,920,52);
+  }
+  ctx.font='800 44px -apple-system, Helvetica, sans-serif';ctx.fillStyle='rgba(16,13,9,.55)';
+  ctx.fillText('kept.',80,1830);
+  ctx.font='600 36px -apple-system, sans-serif';ctx.textAlign='right';
+  ctx.fillText(k.date+' 2026',1000,1830);ctx.textAlign='left';
+  const data=cv.toDataURL('image/png');
+  const prev=document.getElementById('cardprev');
+  prev.querySelector('img').src=data;prev.classList.add('show');
+  const a=document.createElement('a');a.href=data;a.download=`kept_no${it.n}_story.png`;a.click();
+  toast('Story card saved · kept_no'+it.n+'_story.png');
+}
 /* ============================ init ============================ */
 document.addEventListener('DOMContentLoaded',()=>{renderToday();renderChips();renderCat();renderBoards();renderRoom()});
 </script>

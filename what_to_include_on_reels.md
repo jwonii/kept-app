@@ -1,0 +1,43 @@
+# What to include on reels — per-version shot checklists
+
+*Companion to BUILDLOG.md (the stories) and reels_plan.md (the strategy). Each section = exactly what to screen-record when replaying that version on camera. Load the version file, record the listed beats, done.*
+
+---
+
+## v0.0 — the AI first draft (`versions/kept_v0.0.html`)
+**Reel:** 제작기 №002 "AI 페어한테 첫 드래프트를 시켰다"
+- [ ] Cold open: load the file, scroll Today → Catalog → tap №600 → wall
+- [ ] The capture flow end-to-end (sample pick → note → share toggle → stamped card)
+- [ ] The recap player playing (this was already working in v0.0 — flex it)
+- [ ] **The critique beat (the important one):** point at the dark chrome, uniform rounded cards, pill soup — "이게 AI가 만든 UI의 냄새다" — sets up the whole humanization series
+- [ ] The Savor+ paywall sheet — then explain why we killed tiers entirely (good storytelling beat: the product got *more* generous as it got more real)
+
+## v0.0 — the two banked bugs (replayable debugging reels)
+**Reel: "one-dot universe."** Paste the broken rng back into v0.0 (BUILDLOG has it): every moon/star/raindrop stacks on one point → art is a single floating dot. One-sentence cause on camera: "내 랜덤이 랜덤이 아니었다" — `(s*233280+9301)%233280` is constant. Fix → reload → every card blooms at once. Before/after is 3 seconds of pure payoff.
+**Reel: "art escaping its frame."** Remove the svg sizing rules → night skies overflow, color bands print over photos. Fix → everything snaps into place.
+
+## v0.1 — the 300-color system (`versions/kept_v0.1_colors.html`)
+**Reel:** "300가지 색을 하나도 안 고르고 만들었다"
+- [ ] Open → the bloom (304 swatches stagger in). Hit **Replay the bloom** as many times as takes need
+- [ ] Click 3–4 swatches → the proof card stamps up with EN/KR text, readable on every color
+- [ ] Toggle **Paper / Night** — cards identical, chrome flips
+- [ ] Zoom the footer formula: hue neighborhood ± lightness band = harmony without hand-picking
+- [ ] TEACH beat: change one family hue in the source (±20°), reload, whole category changes mood
+
+## v0.2 — the paper rebuild (`kept_mockup.html` at tag v0.2)
+**Reel:** "AI가 만든 UI vs 내가 고친 UI — 1편"
+- [ ] Split screen or hard cut: v0.0 dark chrome ↔ v0.2 paper. Same app, different soul
+- [ ] The half-degree tilt TEACH beat: set `--tilt: 0deg` live → "갑자기 AI 냄새 나죠?" → back to 0.5deg
+- [ ] Paper grain slider: `--grain: 0` (laminated) → `0.1` (newsprint)
+- [ ] Catalog scroll: rarity glyphs ● ❄ ◆ ★, KR sublines, "possible this evening — rain" feasibility hint
+- [ ] Capture with 나만/서클/모두 audience picker + film presets changing the preview live
+- [ ] Boards tab tour: wild slot, completed board stamp, **Deal the next board** ritual
+- [ ] Room: pull a volume off the shelf, tap the radio, tap the floor → minimi walks
+- [ ] Field Guide sheet (ⓘ on Today)
+
+## v0.3 — recap + real story cards (`versions/kept_v0.3_recap.html`)
+**Reel:** "목업이 진짜 PNG를 뱉는다"
+- [ ] Room → "Your July, kept" → recap plays (card ↔ photo beats, progress segments)
+- [ ] Keep a new moment, reopen recap → **it re-edited itself** (say this out loud, it's the hook)
+- [ ] **Save story card · PNG** → real file downloads → open it at full size, show the print frame, the wrapped title, your note, the `kept.` wordmark
+- [ ] One-liner for devs in comments: "SVG → canvas → PNG, and in the iOS app this exact pipeline becomes AVFoundation"
