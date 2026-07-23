@@ -1,0 +1,32 @@
+# kept.
+
+*Collect the small moments worth keeping. · 자기가 쓰고 싶어서 만든 감성 다이어리.*
+
+A numbered catalog of life's small joys — "№600. Seeing a full moon." — where you keep photos/videos/notes stamped onto color cards, share them into circles or the public pool if you choose, fill boards, and live in a little paper room. iOS app in planning; this repo is the concept + clickable HTML prototypes + the build-in-public content system.
+
+## Files
+
+| File | What it is |
+|---|---|
+| `kept_concept.md` | The locked product spec (v0.2) — catalog, layers, boards, room, monetization, tech |
+| `kept_mockup.html` | The working prototype — open in any browser |
+| `catalog_sample.md` | 30 transcreated EN/KR entries — the tone bar |
+| `BUILDLOG.md` | Every version's story: decisions, real bugs, fixes |
+| `what_to_include_on_reels.md` | Per-version filming checklists |
+| `reels_plan.md` | The 제작기 content strategy (phases, cadence, honesty rules) |
+| `versions/` | Frozen milestone snapshots — every tag is openable and runs |
+
+## The version ladder
+
+| Tag | What landed |
+|---|---|
+| v0.0 | The AI first draft (dark UI, palette sampled from the source reel) — kept as the "before" |
+| v0.1 | OKLCH 300-color system — standalone bloom demo |
+| v0.2 | Paper field-guide rebuild: light/dark, rarity, Me/Circle/Pool, boards, room, TEACH annotations |
+| v0.3 | Recap player + real 9:16 PNG story-card export (canvas) |
+| v0.4 | Live boards: fill-by-capture, wild slot, reroll, lucky-line prizes, archive → trophy |
+| v0.5 | Walking minimi, walk-to-shelf, outfits, synthesized ambient radio (WebAudio) |
+| v0.6 | Event night: live keeper counter, dated stamps, PNG keeper certificates, minting vote |
+| v0.7 | Do-first onboarding, hand-drawn empty states, completed Field Guide |
+
+Built by Jaywon (design, decisions, UI sharpening) with an AI pair programmer — 1인 개발, AI와 함께. Private for now.
