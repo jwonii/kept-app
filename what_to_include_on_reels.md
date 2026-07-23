@@ -35,6 +35,17 @@
 - [ ] Room: pull a volume off the shelf, tap the radio, tap the floor → minimi walks
 - [ ] Field Guide sheet (ⓘ on Today)
 
+## v0.4 — live boards (`versions/kept_v0.4_boards_live.html`)
+**Reel:** "빙고판이 진짜로 돌아간다"
+- [ ] Boards tab: point out 6/9 filled, the two hot cells ("possible today")
+- [ ] Tap №386 empty cell → capture opens *already aimed at №386* → keep it → cell fills with your photo
+- [ ] Fill №233 → **watch the lucky board across the screen also fill** (one keep, two boards) + the 1-line prize toast
+- [ ] Fill №77 → completion stamp slams on (say nothing, let it land) → pause → **Deal the next board**
+- [ ] Cut to Room: the completed board is now a trophy on the ledge
+- [ ] Reroll demo: arm reroll, swap a cell, "one per board, never buyable"
+- [ ] Keep №590 (rare) → wild slot fills ★
+- [ ] **The test-failure story from BUILDLOG (BUG #3)** — best debugging beat so far: the failing assertion on screen, then the realization the app was right
+
 ## v0.3 — recap + real story cards (`versions/kept_v0.3_recap.html`)
 **Reel:** "목업이 진짜 PNG를 뱉는다"
 - [ ] Room → "Your July, kept" → recap plays (card ↔ photo beats, progress segments)

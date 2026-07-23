@@ -378,29 +378,27 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:99;op
       <div class="eyebrow">Fill them slowly</div>
       <div class="h-big">Boards <span class="kr">보드</span></div>
 
-      <div class="board">
-        <div class="bh"><b>우리들의 7월 — circle board</b><span>등산 안 가는 모임</span></div>
+      <div class="board" id="board-circle" style="position:relative">
+        <div class="bh"><b id="cb-title">우리들의 7월 — circle board</b><span>등산 안 가는 모임</span></div>
         <div class="grid9" id="cboard"></div>
-        <div class="wild"><span>★</span><div><b>Wild slot</b> — any ◆ rare find fills this for bonus credit. Never required.</div></div>
+        <div class="wild" id="wildrow"></div>
         <div class="brow">
           <div class="membs"><i>J</i><i>M</i><i>D</i><i>H</i></div>
-          <span class="reroll">reroll ×1 each · 6/9 filled</span>
+          <span class="reroll" id="rerollchip" onclick="toggleReroll()"></span>
         </div>
+        <div id="cb-done"></div>
       </div>
 
       <div class="board" style="position:relative">
-        <div class="bh"><b>우리들의 6월</b><span>completed Jul 12</span></div>
+        <div class="bh"><b>우리들의 6월</b><span>completed Jul 12 · archived to your room</span></div>
         <div class="grid9" id="doneboard"></div>
         <div class="stamp-done"><i>Complete · 4 keepers</i></div>
-        <button class="btn ink" style="margin-top:12px" onclick="dealNext(this)">Deal the next board · 다음 보드 열기</button>
       </div>
 
       <div class="board lucky">
         <div class="bh"><b>7월의 Lucky Board</b><span>same 9 for everyone · resets in 9 days</span></div>
         <div class="grid9" id="lboard"></div>
-        <div class="prize">
-          <span class="chip">1 line → dated stamp</span><span class="chip">2 lines → exclusive frame</span><span class="chip">blackout → ???</span>
-        </div>
+        <div class="prize" id="lprizes"></div>
       </div>
 
       <div class="board gboard">
@@ -426,7 +424,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:99;op
         <div class="room" id="room">
           <div class="roominner" id="roominner">
             <div class="ledge">
-              <div class="mini9" id="troph1"></div>
+              <div id="trophies" style="display:flex;gap:14px;align-items:flex-end"></div>
               <div class="cert"><div class="cb" id="certart"></div>Keeper №482<br>Harvest Moon</div>
               <div class="lamp" title="event object — moon board contributors only">🌕</div>
             </div>
@@ -697,26 +695,96 @@ function openDetail(n){
     `<div class="print"><div class="ph">${art(it.art,ix+10)}</div><div class="cap"><span>${nm}</span><span class="felt" onclick="this.textContent=this.textContent.startsWith('♡')?'♥ felt this':'♡ felt this'">♡ felt this</span></div></div>`).join('');
   showScreen('scr-detail');
 }
-/* ============================ boards ============================ */
-const FEAS_POOL=[128,44,411,101,485,155,58,233,77,302,274,415,777,333,96,340].filter(n=>byN(n));
-function cellHTML(n,filled,v){ if(filled){const it=byN(n);return `<div class="cell f">${art(it.art,v)}<span class="n">№${n}</span></div>`}
-  const it=byN(n);return `<div class="cell e ${n===386?'hot':''}" onclick="openCapture(${n})"><span class="n2">№${n}</span>${n===386?'possible today':'tap to keep'}</div>`}
-function renderBoards(){
-  const cb=[600,128,485,411,155,44,386,233,77]; // 6 filled, 3 empty (386, 233, 77)
-  const filled=new Set([600,128,485,411,155,44]);
-  document.getElementById('cboard').innerHTML=cb.map((n,i)=>cellHTML(n,filled.has(n),i+2)).join('');
-  document.getElementById('doneboard').innerHTML=[67,350,128,411,58,101,274,44,485].map((n,i)=>cellHTML(n,true,i+20)).join('');
-  document.getElementById('lboard').innerHTML=[777,101,58,302,415,240,274,155,233].map((n,i)=>cellHTML(n,[777,101,415].includes(n),i+30)).join('');
+/* ============================ boards (live since v0.4) ============================ */
+const FEAS_POOL=[128,44,411,101,485,155,58,233,77,302,274,415,777,333].filter(n=>byN(n));
+/* board state: cells carry who filled them; wild fills on any rare keep; one reroll */
+let cBoard={
+  title:'우리들의 7월 — circle board',
+  cells:[600,128,485,411,155,44,386,233,77].map((n,i)=>({n,fill:[600,128,485,411,155,44].includes(n)?{v:i+2}:null})),
+  wild:null, reroll:1, archived:false
+};
+let lBoard={cells:[777,101,58,302,415,240,274,155,233].map((n,i)=>({n,fill:[777,101,415].includes(n)?{v:i+30}:null})),lines:0,prizes:[false,false,false]};
+let rerollMode=false;
+let TROPHIES=[[67,350,128,411,58,101,274,44,485]];
+const LINES=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+function lineCount(cells){return LINES.filter(L=>L.every(i=>cells[i].fill)).length}
+function cellHTML(c,i,which){
+  if(c.fill){const it=byN(c.n);return `<div class="cell f">${art(it.art,c.fill.v)}<span class="n">№${c.n}</span></div>`}
+  const feas=byN(c.n).feas;
+  return `<div class="cell e ${feas?'hot':''}" onclick="cellTap('${which}',${i})"><span class="n2">№${c.n}</span>${rerollMode&&which==='c'?'tap to swap':(feas?'possible today':'tap to keep')}</div>`;
 }
-function dealNext(btn){
-  const board=btn.closest('.board');
-  const pool=[...FEAS_POOL].sort(()=>rng(keeps.length+7)()-0.5).slice(0,9);
-  board.querySelector('.grid9').innerHTML=pool.map(n=>cellHTML(n,false)).join('');
-  board.querySelector('.stamp-done')?.remove();
-  board.querySelector('.bh b').textContent='우리들의 8월 — fresh board';
-  board.querySelector('.bh span').textContent='dealt just now · by you';
-  btn.remove();
-  toast('New board dealt · 9 feasible cells · reroll ×1 each');
+function renderBoards(){
+  document.getElementById('cb-title').textContent=cBoard.title;
+  document.getElementById('cboard').innerHTML=cBoard.cells.map((c,i)=>cellHTML(c,i,'c')).join('');
+  const w=document.getElementById('wildrow');
+  if(cBoard.wild){const it=byN(cBoard.wild.n);
+    w.innerHTML=`<span>★</span><div><b>Wild filled — №${it.n} ${it.en}</b> A ${({r:'rare',l:'legendary'})[it.rar]} find. Bonus credit.</div>`;
+  }else w.innerHTML=`<span>★</span><div><b>Wild slot</b> — any ◆ rare find fills this for bonus credit. Never required.</div>`;
+  const filled=cBoard.cells.filter(c=>c.fill).length;
+  const chip=document.getElementById('rerollchip');
+  chip.textContent=rerollMode?'pick a cell to swap ↺':`reroll ×${cBoard.reroll} · ${filled}/9 filled`;
+  const done=document.getElementById('cb-done'), boardEl=document.getElementById('board-circle');
+  if(filled===9&&!cBoard.archived){
+    if(!boardEl.querySelector('.stamp-done'))boardEl.insertAdjacentHTML('beforeend','<div class="stamp-done"><i>Complete · 오늘</i></div>');
+    done.innerHTML='<button class="btn ink" style="margin-top:12px;position:relative;z-index:2" onclick="archiveAndDeal()">Deal the next board · 다음 보드 열기</button>';
+  }else{boardEl.querySelector('.stamp-done')?.remove();done.innerHTML=''}
+  document.getElementById('doneboard').innerHTML=TROPHIES[0].map((n,i)=>cellHTML({n,fill:{v:i+20}},i,'d')).join('');
+  document.getElementById('lboard').innerHTML=lBoard.cells.map((c,i)=>cellHTML(c,i,'l')).join('');
+  const tiers=['1 line → dated stamp','2 lines → exclusive frame','blackout → ???'];
+  document.getElementById('lprizes').innerHTML=tiers.map((t,i)=>`<span class="chip ${lBoard.prizes[i]?'on':''}">${lBoard.prizes[i]?'✓ ':''}${t}</span>`).join('');
+}
+function cellTap(which,i){
+  if(which==='c'&&rerollMode){return doReroll(i)}
+  const c=(which==='c'?cBoard:lBoard).cells[i];
+  openCapture(c.n);
+}
+function toggleReroll(){
+  if(cBoard.reroll<1){toast('No rerolls left — earn more with a blackout');return}
+  rerollMode=!rerollMode;renderBoards();
+  if(rerollMode)toast('Reroll armed — tap the cell you want to swap');
+}
+function doReroll(i){
+  const onBoard=new Set(cBoard.cells.map(c=>c.n));
+  const cand=FEAS_POOL.filter(n=>!onBoard.has(n));
+  if(!cand.length){toast('No feasible swaps available');rerollMode=false;renderBoards();return}
+  const pick=cand[Math.floor(rng(keeps.length*13+i)()*cand.length)];
+  const old=cBoard.cells[i].n;
+  cBoard.cells[i]={n:pick,fill:null};
+  cBoard.reroll--;rerollMode=false;renderBoards();
+  toast(`Rerolled №${old} → №${pick} · no rerolls left`);
+}
+function fillBoardsOnKeep(n,v){
+  const it=byN(n);let msgs=[];
+  if(!cBoard.archived){
+    const c=cBoard.cells.find(c=>c.n===n&&!c.fill);
+    if(c){c.fill={v};msgs.push('circle board cell filled')}
+    else if((it.rar==='r'||it.rar==='l')&&!cBoard.wild&&!cBoard.cells.some(x=>x.n===n)){
+      cBoard.wild={n,v};msgs.push('★ wild slot filled')}
+  }
+  const lc=lBoard.cells.find(c=>c.n===n&&!c.fill);
+  if(lc){
+    lc.fill={v};
+    const lines=lineCount(lBoard.cells);
+    if(lines>lBoard.lines){
+      const filledAll=lBoard.cells.every(c=>c.fill);
+      if(filledAll&&!lBoard.prizes[2]){lBoard.prizes=[true,true,true];msgs.push('BLACKOUT — big unlock')}
+      else if(lines>=2&&!lBoard.prizes[1]){lBoard.prizes[0]=lBoard.prizes[1]=true;msgs.push('2 lines — exclusive frame earned')}
+      else if(!lBoard.prizes[0]){lBoard.prizes[0]=true;msgs.push('1 line — dated stamp earned')}
+      lBoard.lines=lines;
+    }
+  }
+  if(cBoard.cells.every(c=>c.fill)&&!cBoard.archived)msgs.push('BOARD COMPLETE — savor it, then deal the next');
+  renderBoards();
+  return msgs;
+}
+function archiveAndDeal(){
+  TROPHIES.push(cBoard.cells.map(c=>c.n));
+  const shuffled=[...FEAS_POOL];
+  const r=rng(TROPHIES.length*31+keeps.length);
+  for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]]}
+  cBoard={title:'우리들의 8월 — fresh board',cells:shuffled.slice(0,9).map(n=>({n,fill:null})),wild:null,reroll:1,archived:false};
+  renderBoards();renderRoom();
+  toast('Archived to your room shelf · new board dealt');
 }
 /* ============================ room ============================ */
 const VOLUMES=[
@@ -728,8 +796,9 @@ const VOLUMES=[
 function renderRoom(){
   document.getElementById('vols').innerHTML=VOLUMES.map((v,i)=>
     `<div class="vol" style="background:${v.c};width:${18+v.n*2.2}px;height:${58+v.n*3}px" onclick="event.stopPropagation();openVol(${i})"><span>${v.t}</span></div>`).join('');
-  const t1=document.getElementById('troph1');
-  t1.innerHTML=[67,350,128,411,58,101,274,44,485].map(n=>`<i style="background:${byN(n).c}"></i>`).join('');
+  document.getElementById('trophies').innerHTML=TROPHIES.slice(-2).map((cells,ti)=>
+    `<div class="mini9" style="rotate:${ti%2?2:-2}deg" title="completed board">${cells.map(n=>`<i style="background:${byN(n).c}"></i>`).join('')}</div>`).join('')
+    +(TROPHIES.length>2?`<span style="font-size:10px;font-weight:800;color:var(--ink-faint)">+${TROPHIES.length-2}</span>`:'');
   document.getElementById('certart').innerHTML=art('moon',5);
   renderTimeline();
 }
@@ -787,11 +856,13 @@ function saveCap(){
   const it=byN(cap.n),note=document.getElementById('note').value.trim();
   keeps.unshift({n:cap.n,note:note||'(no note)',date:'Jul 23',aud:cap.aud,v:cap.pick||1});
   it.mine=true;
+  const boardMsgs=fillBoardsOnKeep(cap.n,cap.pick||1);
   document.getElementById('result').innerHTML=
     `<div class="ph">${cap.pick?art(it.art,cap.pick):''}</div>
      <div class="band" style="background:${it.c}"><div class="bandtext">${it.n}. ${it.en}</div><div class="bandkr" style="font-size:13px;margin-top:5px">${it.kr}</div></div>`;
   const svg=document.querySelector('#result .ph svg');if(svg&&cap.preset!=='none')svg.style.filter=cap.preset;
-  document.getElementById('keptline').innerHTML=`Kept. <b>№${it.n}</b> joins your index.`+({me:'',circle:' Shared with your circle.',pool:' On the wall, first name only.'})[cap.aud];
+  document.getElementById('keptline').innerHTML=`Kept. <b>№${it.n}</b> joins your index.`+({me:'',circle:' Shared with your circle.',pool:' On the wall, first name only.'})[cap.aud]
+    +(boardMsgs.length?`<br><span style="color:var(--gold);font-weight:700">▦ ${boardMsgs.join(' · ')}</span>`:'');
   setStep(3);renderCat();renderTimeline();renderToday();
   document.getElementById('firstrun')?.remove();
 }

@@ -6,6 +6,15 @@ Format per entry: date · version · what happened · **reel-ability** rating (�
 
 ---
 
+## 2026-07-23 (overnight) · v0.4 — the boards come alive (`versions/kept_v0.4_boards_live.html`)
+
+- Boards are now a real state machine, not a picture of one. Tap an empty cell → capture flow opens pre-aimed at that number → keeping it **fills the cell with your photo**. Complete all 9 → the stamp appears and the board *waits* → **Deal the next board** archives it as a room trophy and deals 9 fresh feasibility-checked cells. The whole loop from the spec, playable. 🎬🎬 (film: fill the last 3 cells of 우리들의 7월 live — №386, №233, №77 — completion stamp lands, deal next, then cut to the room where the trophy just appeared on the ledge)
+- **Wild slot works**: keep any ◆ rare that isn't a required cell (№590 finding money, №731 double rainbow) and the wild fills with it. 🎬
+- **Reroll works**: arm it (one per board), tap the cell you hate, it swaps to a feasible number and burns the reroll.
+- **Lucky board detects lines** (rows/cols/diagonals) and fires prize tiers — 1 line → dated stamp, 2 lines → frame, blackout → the big unlock — with the earned chips flipping to ✓.
+- **BUG #3 — the test that failed because the app was right.** 🎬🎬 My logic test asserted "keeping №58 earns the 1-line prize." It failed with "2 lines earned." Cause: №233 sits on BOTH the circle board and the lucky board — one keep fills both simultaneously — and it had silently completed the 777·415·233 diagonal two steps earlier. The engine counted correctly; *my mental model of my own board was wrong.* Kept the behavior (one moment filling two boards feels great), fixed the test. Perfect on-camera beat: "테스트가 실패했는데, 버그가 아니라 내가 내 보드를 못 읽은 거였다."
+- Capture result card now reports board consequences inline: "Kept. №77 joins your index. ▦ circle board cell filled · BOARD COMPLETE — savor it, then deal the next."
+
 ## 2026-07-23 (overnight) · v0.3 — recap player + real PNG story cards (`versions/kept_v0.3_recap.html`)
 
 - Ported the reel-format recap player into the paper UI: color-card beat (1.1s) ↔ photo beat (1.5s), segmented progress bars, tap to play/pause, loops. Built from the newest 5 keeps, so the recap changes as you capture. 🎬 (film the same recap before/after keeping a new moment — it re-edits itself)
