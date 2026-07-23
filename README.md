@@ -31,5 +31,6 @@ A numbered catalog of life's small joys — "№600. Seeing a full moon." — wh
 | v0.8 | Unnumbered moments: mint-anyway customs, EN/KR did-you-mean, retro-mint №601 payoff |
 | v0.9 | 2.5D room: ground-plane walking with depth, character creator, furniture placement |
 | v0.10 | Voxel 미니룸: dimetric grid, BFS tile-hopping, ladder+loft, placeable shelves/trophies, voxel minimi creator, catalog solo/circle layers + promotion |
+| v0.11 | Big cozy world: 21×21 grid, follow-camera + zoom, three furnished zones, fine-voxel minimi (skirt/pants, shoes, ponytail, earring, smile) |
 
 Built by Jaywon (design, decisions, UI sharpening) with an AI pair programmer — 1인 개발, AI와 함께. Private for now.

@@ -6,6 +6,14 @@ Format per entry: date · version · what happened · **reel-ability** rating (�
 
 ---
 
+## 2026-07-23 · v0.11 — a big cozy world (`versions/kept_v0.11_big_world.html`)
+
+- **21×21.** The room grew from 49 tiles to 441 — big enough to *live* in, per Jaywon's "people love a big cozy personal space." Three seeded zones: the living center (rug, table, radio, lamp), a reading corner by the far wall (two bookcases, trophy stand, cushion), and the loft corner (platform + ladder + moon lamp). The window and the wall-frame moved to hang above their zones.
+- **The camera follows her.** A lerped follow-cam (`CAM += (target-CAM)*0.1` — the TEACH comment calls it "camera laziness") pans the viewBox as she walks; ➖/➕ zoom from 50% to 180%. The world renders whole; the camera decides what you see. 🎬🎬 (film: tap the far corner and let the camera drift after her across the whole room — say nothing)
+- **The minimi got a body.** ~30 voxels now: separate shoes, two-segment legs, **pants-or-skirt bottoms**, hip/torso/shoulder stacking, swinging arms with skin-tone hands, neck, and a **smile**. New creator rows: 하의 (바지/치마 + 4 colors), 신발 (3), 포니테일 hair, 귀걸이, pink hair color. She can finally look like *someone* — like you. 🎬🎬
+- **Responsive fix caught by arithmetic**: the scene was CSS-fixed at 580px but the phone is ~360 — switched to fluid width + `preserveAspectRatio: slice`, and `worldToCss` now measures the real rendered box so hearts and speech bubbles land on her at any zoom on any screen.
+- Verified headless: 441-tile scene, long BFS routes, the relocated ladder path (10,12)→(13,6)→loft, camera convergence + viewBox writing, zoom clamps, skirt≠pants rendering, no eyes from behind, creator rows. **Visual pass still owed to Jaywon's eyes.**
+
 ## 2026-07-23 · v0.10 — the voxel 미니룸 + catalog layers (`versions/kept_v0.10_voxel_room.html`)
 
 - **BUG #7 — furniture floating over the UI (found by Jaywon).** 🎬🎬 In v0.9, opening 꾸미기 left some furniture drawn ON TOP of the sheet. Cause: my depth trick set `z-index = y` on furniture (values up to ~310) while overlays sit at z 80–90 — the room's children were competing in the *app's* stacking context. Two-part fix: `isolation: isolate` on the room container (its own stacking universe), and better — the rebuild renders the entire room as **one SVG with painter's-algorithm sorting**, where z-index doesn't exist at all. On-camera line: "한 장의 그림 안에서는 z-index 전쟁이 없다."

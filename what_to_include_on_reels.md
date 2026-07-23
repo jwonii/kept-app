@@ -66,6 +66,16 @@
 - [ ] Boards → 미리보기 minting vote → vote → try voting twice (the polite refusal is charming)
 - [ ] Closing line: "동시성은 외로움의 반대말" / "everyone's moon, your serial number"
 
+## v0.11 — a big cozy world (`versions/kept_v0.11_big_world.html`)
+**Reel:** "방이 세상이 됐다" (pairs with the v0.10 reel or replaces it)
+- [ ] Zoom out to 50% — the whole 21×21 world in one frame, three zones visible
+- [ ] Zoom to 180% on her face — the smile, the earring
+- [ ] Tap the far corner: the camera drifts after her across the room. NO narration, let it breathe
+- [ ] 꾸미기 full makeover v2: skirt + pony + pink hair + earring — "드디어 나 같다"
+- [ ] The reading corner: walk her there, open a bookcase, the wall frame with your last keep is right beside it
+- [ ] Ladder climb to the moon lamp, zoomed in
+- [ ] TEACH beat: change camera laziness 0.1 → 0.03 ("꿈꾸는 카메라") → 1 ("경호원 카메라")
+
 ## v0.10 — the voxel 미니룸 (`versions/kept_v0.10_voxel_room.html`)
 **Reel:** "내 방이 생겼다" (this is the flagship room reel — film v0.9 as the "before")
 - [ ] Cold open: v0.9's flat room → hard cut → the voxel room. Same app, one night apart

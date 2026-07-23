@@ -170,10 +170,9 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:99;op
 /* TEACH: isolation:isolate = the fix for BUG #7. The room is its own stacking
    universe now — nothing inside can ever float above the app's sheets again. */
 .roomwrap{margin-top:14px;border-radius:14px;overflow:hidden;box-shadow:var(--lift);background:var(--card);isolation:isolate}
-.isoroom{position:relative;height:372px;overflow:auto;scrollbar-width:none;cursor:pointer;
+.isoroom{position:relative;height:372px;overflow:hidden;cursor:pointer;
   background:linear-gradient(color-mix(in oklab,var(--card) 92%,var(--gold)), var(--card))}
-.isoroom::-webkit-scrollbar{display:none}
-#scene{width:580px;height:372px;display:block}
+#scene{width:100%;height:372px;display:block}
 .isoroom.editing{cursor:copy}
 .bubble{position:absolute;transform:translate(-50%,-100%);background:#fff;color:#1C1914;font-size:11px;font-weight:700;
   padding:7px 11px;border-radius:11px;border:1px solid rgba(28,25,20,.25);box-shadow:0 4px 12px rgba(28,25,20,.18);
@@ -461,12 +460,14 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:99;op
     <div class="pad">
       <div class="roomwrap">
         <div class="isoroom" id="isoroom">
-          <svg id="scene" viewBox="0 0 580 372" xmlns="http://www.w3.org/2000/svg"></svg>
+          <svg id="scene" viewBox="0 0 580 372" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"></svg>
           <div class="bubble" id="bubble"></div>
         </div>
         <div class="roomcap">
           <span>바닥 탭 → 걷기 · 책장 탭 → 볼륨 · <span id="bgm">📻 off</span></span>
-          <span style="display:flex;gap:14px">
+          <span style="display:flex;gap:12px">
+            <span class="roombtn" onclick="zoomRoom(-1)">➖</span>
+            <span class="roombtn" onclick="zoomRoom(1)">➕</span>
             <span class="roombtn" onclick="openDress()">👕 꾸미기</span>
             <span class="roombtn" id="editbtn" onclick="toggleEdit()">🪑 배치</span>
           </span>
@@ -1026,7 +1027,8 @@ function renderRoom(){renderScene();renderTimeline()}
 /* 싸이월드/아이러브커피/CoC viewpoint: 2:1 dimetric grid. ONE svg, painter's algorithm.
    TEACH: P() is the whole projection — screenX=(gx-gz), screenY=(gx+gz), minus height. */
 const ISO={tw:52,th:26,zh:20};
-const GW=7,GD=7,ORG={x:290,y:96};
+/* v0.11: 21×21 — a big cozy world. The camera follows her; zoom is yours. */
+const GW=21,GD=21,ORG={x:600,y:140};
 const P=(gx,gz,h=0)=>({x:ORG.x+(gx-gz)*ISO.tw/2,y:ORG.y+(gx+gz)*ISO.th/2-h*ISO.zh});
 function shade(hex,f){const n=parseInt(hex.slice(1),16);const m=c=>Math.round(((n>>c)&255)*f);return `rgb(${m(16)},${m(8)},${m(0)})`}
 const off=(a,fx,fz,fh)=>({x:a.x+(fx-fz)*ISO.tw/2,y:a.y+(fx+fz)*ISO.th/2-fh*ISO.zh});
@@ -1084,13 +1086,37 @@ const FURN_KIND={
   radio:{label:'라디오',draw:pcRadio,act:'radio'},
   moon:{label:'달 조명 🌕',draw:pcMoon},
 };
-/* ---- room state ---- */
-let FURN={'0,2':{kind:'bookcase'},'0,4':{kind:'trophy'},'3,0':{kind:'radio'},'1,5':{kind:'plant'},'5,4':{kind:'lamp'},'3,3':{kind:'table'},'2,4':{kind:'cushion'},'2,3':{kind:'rug'},'5,0':{kind:'moon'}};
-const PLAT=[[5,0],[6,0],[5,1],[6,1]];
-const LADDER={gx:6,gz:2,top:[6,1]};
-let MINI={gx:4,gz:5,h:0,lv:0,facing:'sw',frame:0};
-let MINI_CFG={skin:'#E8C9A8',hairStyle:'crop',hairColor:'#2A2118',top:'#C5533F',acc:'none'};
+/* ---- room state: three cozy zones in a big world ---- */
+let FURN={
+  /* living, center */ '9,10':{kind:'rug'},'10,10':{kind:'table'},'10,11':{kind:'cushion'},'11,9':{kind:'radio'},'8,11':{kind:'lamp'},
+  /* reading corner, by the left wall */ '1,8':{kind:'bookcase'},'1,10':{kind:'bookcase2'},'1,12':{kind:'trophy'},'2,9':{kind:'cushion'},'2,12':{kind:'plant'},
+  /* loft corner */ '12,4':{kind:'moon'},'14,6':{kind:'plant'},'11,3':{kind:'rug'},
+};
+const PLAT=[[12,4],[13,4],[12,5],[13,5]];
+const LADDER={gx:13,gz:6,top:[13,5]};
+let MINI={gx:10,gz:12,h:0,lv:0,facing:'sw',frame:0};
+let MINI_CFG={skin:'#E8C9A8',hairStyle:'crop',hairColor:'#2A2118',top:'#C5533F',bottomStyle:'pants',bottom:'#3C4763',shoes:'#2A2118',acc:'none'};
 let lampOn=true,editMode=false,selKind='cushion',moveTimer=null;
+/* ---- the camera: lerps toward her, zoomable ---- */
+let CAM={x:P(10,12,0).x,y:P(10,12,0).y-30,z:1};
+function worldToCss(p){
+  const el=document.getElementById('scene');
+  const cw=(el&&el.clientWidth)||580,ch=(el&&el.clientHeight)||372;
+  const vw=580/CAM.z,vh=372/CAM.z;
+  const sc=Math.max(cw/vw,ch/vh);      /* slice: fills the container, crops symmetrically */
+  return {x:(p.x-(CAM.x-vw/2))*sc-(vw*sc-cw)/2,y:(p.y-(CAM.y-vh/2))*sc-(vh*sc-ch)/2,sc};
+}
+function camTick(){
+  const t=P(MINI.gx,MINI.gz,MINI.h);
+  CAM.x+=(t.x-CAM.x)*0.1;CAM.y+=((t.y-34)-CAM.y)*0.1;   /* TEACH: 0.1 = camera laziness. 1 = rigid, 0.03 = dreamy */
+  const svg=document.getElementById('scene');
+  if(svg&&document.getElementById('scr-room').classList.contains('active')){
+    const vw=580/CAM.z,vh=372/CAM.z;
+    svg.setAttribute('viewBox',`${(CAM.x-vw/2).toFixed(1)} ${(CAM.y-vh/2).toFixed(1)} ${vw.toFixed(1)} ${vh.toFixed(1)}`);
+  }
+  if(typeof requestAnimationFrame!=='undefined')requestAnimationFrame(camTick);
+}
+function zoomRoom(d){CAM.z=Math.min(1.8,Math.max(0.5,CAM.z*(d>0?1.25:0.8)));toast('🔍 '+Math.round(CAM.z*100)+'%')}
 const isPlat=(gx,gz)=>PLAT.some(p=>p[0]===gx&&p[1]===gz);
 function walkableAt(gx,gz,lv){
   if(gx<0||gz<0||gx>=GW||gz>=GD)return false;
@@ -1138,15 +1164,15 @@ function renderScene(){
   let out='';
   out+=pg([P(0,0,3.1),P(0,GD,3.1),P(0,GD,0),P(0,0,0)],'#EDE6D6');
   out+=pg([P(0,0,3.1),P(GW,0,3.1),P(GW,0,0),P(0,0,0)],'#E4DCC8');
-  /* window with tonight's sky */
-  out+=pg([P(3.4,0,2.5),P(5.6,0,2.5),P(5.6,0,1.1),P(3.4,0,1.1)],'#232C54');
-  const wm=P(4.9,0,2.05);
+  /* window with tonight's sky — above the loft corner */
+  out+=pg([P(8.8,0,2.5),P(11.4,0,2.5),P(11.4,0,1.1),P(8.8,0,1.1)],'#232C54');
+  const wm=P(10.5,0,2.05);
   out+=`<circle cx="${wm.x}" cy="${wm.y}" r="9" fill="#F5EFD8"/>`;
-  [[4.0,1.6],[4.35,2.25],[5.35,1.35]].forEach(([x,h])=>{const p=P(x,0,h);out+=`<circle cx="${p.x}" cy="${p.y}" r="1.1" fill="#DDE3FF"/>`});
-  out+=pg([P(3.4,0,2.5),P(5.6,0,2.5),P(5.6,0,1.1),P(3.4,0,1.1)],'none',' stroke="#B49B72" stroke-width="3"');
-  /* the latest keep hangs framed on the wall — the room remembers */
+  [[9.3,1.6],[9.7,2.25],[11.1,1.35]].forEach(([x,h])=>{const p=P(x,0,h);out+=`<circle cx="${p.x}" cy="${p.y}" r="1.1" fill="#DDE3FF"/>`});
+  out+=pg([P(8.8,0,2.5),P(11.4,0,2.5),P(11.4,0,1.1),P(8.8,0,1.1)],'none',' stroke="#B49B72" stroke-width="3"');
+  /* the latest keep hangs framed on the wall by the reading corner — the room remembers */
   const k0=keeps[0],it0=k0?byN(k0.n):null;
-  if(it0){const fp=P(0,2.6,2.1);
+  if(it0){const fp=P(0,9.6,2.1);
     out+=`<g><rect x="${fp.x-17}" y="${fp.y-21}" width="34" height="42" fill="#fff" stroke="#B49B72" stroke-width="2"/><rect x="${fp.x-13}" y="${fp.y-17}" width="26" height="24" fill="${it0.c}"/><text x="${fp.x}" y="${fp.y+17}" text-anchor="middle" font-size="7.5" font-weight="800" fill="#6b6257">№${D(it0)}</text></g>`}
   for(let gx=0;gx<GW;gx++)for(let gz=0;gz<GD;gz++){
     out+=pg([P(gx,gz,0),P(gx+1,gz,0),P(gx+1,gz+1,0),P(gx,gz+1,0)],(gx+gz)%2?'#D9CCAE':'#E2D7BC',` data-g="${gx},${gz}" stroke="rgba(28,25,20,.06)"`);
@@ -1167,7 +1193,9 @@ function renderScene(){
   svg.innerHTML=out+items.map(i=>i.str).join('');
 }
 const SKINS=['#F2D7BC','#E8C9A8','#C89A72','#8D5F43'];
-const HAIRCOLS=['#2A2118','#4A3520','#7A5230','#B8B4AC'];
+const HAIRCOLS=['#2A2118','#4A3520','#7A5230','#B8B4AC','#C98BA8'];
+const BOTTOMS=['#3C4763','#8A5F3C','#585A8E','#C9A9A0'];
+const SHOES=['#2A2118','#C5533F','#E8E2D4'];
 const TOPS=[
   {c:'#C5533F',name:'여름 셔츠',note:'default'},
   {c:'#3E6B4F',name:'초록 니트',note:'default'},
@@ -1175,35 +1203,47 @@ const TOPS=[
   {c:'#B0651F',name:'가을 코트 🍂',note:'earned — Autumn board'},
   {c:'#585A8E',name:'달 파카 🌕',note:'event — moon keepers'},
 ];
-const HAIRSTYLES=[['crop','숏컷'],['bob','단발'],['long','긴머리'],['bun','번헤어']];
-const ACCS=[['none','없음'],['glasses','안경'],['cap','캡모자']];
-/* voxel minimi. mir=true mirrors across the diagonal (sw/nw facings).
-   Eyes only render on viewer-facing sides — walking away shows the back of her hair. */
+const HAIRSTYLES=[['crop','숏컷'],['bob','단발'],['long','긴머리'],['bun','번헤어'],['pony','포니테일']];
+const ACCS=[['none','없음'],['glasses','안경'],['cap','캡모자'],['earring','귀걸이']];
+/* v0.11 fine voxel minimi (~30 boxes). mir mirrors across the diagonal (sw/nw).
+   Eyes + smile only render toward the camera — walking away shows the back of her hair. */
 function voxMinimi(a,cfg,facing,frame){
   const mir=(facing==='sw'||facing==='nw');
   const V=(fx,fz,fh,sx,sz,sh,c)=>vox(a,mir?fz:fx,mir?fx:fz,fh,mir?sz:sx,mir?sx:sz,sh,c);
-  const l1=frame?0.09:0,l2=frame?0:0.09;
+  const sk=cfg.skin,hc=cfg.hairColor,shoe=cfg.shoes||'#2A2118',bt=cfg.bottom||'#3C4763';
+  const l1=frame?0.1:0,l2=frame?0:0.1,a1=frame?0.07:-0.02,a2=frame?-0.02:0.07;
   let s='';
-  s+=V(.3,.42,l1,.16,.16,.5-l1,'#3C4763');
-  s+=V(.54,.42,l2,.16,.16,.5-l2,'#3C4763');
-  s+=V(.24,.36,.5,.52,.3,.62,cfg.top);
-  s+=V(.16,.4,.6,.09,.2,.44,cfg.skin);
-  s+=V(.75,.4,.6,.09,.2,.44,cfg.skin);
-  s+=V(.26,.34,1.12,.48,.36,.5,cfg.skin);
-  const hc=cfg.hairColor;
-  if(cfg.hairStyle==='crop'){s+=V(.24,.32,1.5,.52,.4,.16,hc);s+=V(.22,.32,1.12,.12,.4,.44,hc)}
-  else if(cfg.hairStyle==='bob'){s+=V(.22,.3,1.44,.56,.44,.22,hc);s+=V(.18,.3,1.02,.14,.44,.6,hc);s+=V(.74,.32,1.05,.09,.4,.5,hc)}
-  else if(cfg.hairStyle==='long'){s+=V(.24,.32,1.5,.52,.4,.16,hc);s+=V(.16,.3,.6,.12,.44,1.05,hc)}
-  else if(cfg.hairStyle==='bun'){s+=V(.24,.32,1.5,.52,.4,.14,hc);s+=V(.4,.4,1.64,.22,.22,.2,hc)}
-  if(cfg.acc==='cap'){s+=V(.22,.3,1.52,.56,.44,.14,'#3C4763');s+=V(.74,.3,1.46,.24,.44,.06,'#3C4763')}
+  s+=V(.3,.42,l1,.15,.18,.12,shoe);s+=V(.56,.42,l2,.15,.18,.12,shoe);
+  if(cfg.bottomStyle==='skirt'){
+    s+=V(.31,.44,l1+.12,.13,.14,.28,sk);s+=V(.57,.44,l2+.12,.13,.14,.28,sk);
+    s+=V(.25,.37,.44,.5,.3,.3,bt);
+  }else{
+    s+=V(.3,.43,l1+.12,.14,.16,.42-l1,bt);s+=V(.56,.43,l2+.12,.14,.16,.42-l2,bt);
+    s+=V(.27,.4,.54,.46,.24,.16,bt);
+  }
+  s+=V(.26,.38,.7,.48,.26,.48,cfg.top);
+  s+=V(.28,.4,1.14,.44,.24,.08,cfg.top);
+  s+=V(.16,.42,.72+a1,.1,.18,.4,cfg.top);s+=V(.77,.42,.72+a2,.1,.18,.4,cfg.top);
+  s+=V(.17,.44,.6+a1,.08,.14,.13,sk);s+=V(.78,.44,.6+a2,.08,.14,.13,sk);
+  s+=V(.37,.44,1.22,.26,.16,.1,sk);
+  s+=V(.24,.32,1.32,.52,.4,.5,sk);
+  if(cfg.hairStyle==='crop'){s+=V(.22,.3,1.7,.56,.44,.16,hc);s+=V(.2,.3,1.32,.1,.44,.5,hc)}
+  else if(cfg.hairStyle==='bob'){s+=V(.2,.28,1.64,.6,.48,.24,hc);s+=V(.16,.28,1.16,.12,.48,.64,hc);s+=V(.78,.3,1.22,.08,.44,.56,hc)}
+  else if(cfg.hairStyle==='long'){s+=V(.22,.3,1.7,.56,.44,.16,hc);s+=V(.14,.28,.72,.12,.48,1.1,hc)}
+  else if(cfg.hairStyle==='bun'){s+=V(.22,.3,1.7,.56,.44,.14,hc);s+=V(.38,.38,1.84,.24,.24,.22,hc)}
+  else if(cfg.hairStyle==='pony'){s+=V(.22,.3,1.7,.56,.44,.16,hc);s+=V(.36,.22,1.12,.18,.1,.64,hc)}
+  if(cfg.acc==='cap'){s+=V(.2,.28,1.72,.6,.48,.14,'#3C4763');s+=V(.78,.28,1.66,.26,.48,.06,'#3C4763')}
+  if(cfg.acc==='earring'){const e=off(a,mir?.44:.78,mir?.78:.44,1.4);s+=`<circle cx="${e.x}" cy="${e.y}" r="1.6" fill="#D9A13B"/>`}
   if(facing==='se'||facing==='sw'){
-    const e1=off(a,mir?.44:.75,mir?.75:.44,1.34),e2=off(a,mir?.6:.75,mir?.75:.6,1.34);
-    s+=`<circle cx="${e1.x}" cy="${e1.y}" r="1.8" fill="#1C1914"/><circle cx="${e2.x}" cy="${e2.y}" r="1.8" fill="#1C1914"/>`;
-    if(cfg.acc==='glasses')s+=`<circle cx="${e1.x}" cy="${e1.y}" r="3.6" fill="none" stroke="#1C1914" stroke-width="1"/><circle cx="${e2.x}" cy="${e2.y}" r="3.6" fill="none" stroke="#1C1914" stroke-width="1"/>`;
+    const e1=off(a,mir?.42:.77,mir?.77:.42,1.56),e2=off(a,mir?.6:.77,mir?.77:.6,1.56);
+    s+=`<circle cx="${e1.x}" cy="${e1.y}" r="1.7" fill="#1C1914"/><circle cx="${e2.x}" cy="${e2.y}" r="1.7" fill="#1C1914"/>`;
+    const m=off(a,mir?.51:.77,mir?.77:.51,1.44);
+    s+=`<path d="M ${(m.x-2.4).toFixed(1)} ${m.y.toFixed(1)} q 2.4 2.2 4.8 0" stroke="#1C1914" stroke-width="1" fill="none"/>`;
+    if(cfg.acc==='glasses')s+=`<circle cx="${e1.x}" cy="${e1.y}" r="3.4" fill="none" stroke="#1C1914" stroke-width="1"/><circle cx="${e2.x}" cy="${e2.y}" r="3.4" fill="none" stroke="#1C1914" stroke-width="1"/><line x1="${(e1.x+1.7).toFixed(1)}" y1="${e1.y.toFixed(1)}" x2="${(e2.x-1.7).toFixed(1)}" y2="${e2.y.toFixed(1)}" stroke="#1C1914" stroke-width="1"/>`;
   }
   return s;
 }
-function voxPreview(cfg){return `<svg viewBox="0 0 120 110"><g transform="translate(60,86) scale(1.35)">${voxMinimi({x:0,y:0},cfg,'se',0)}</g></svg>`}
+function voxPreview(cfg){return `<svg viewBox="0 0 120 120"><g transform="translate(60,94) scale(1.3)">${voxMinimi({x:0,y:0},cfg,'se',0)}</g></svg>`}
 /* ---- interactions ---- */
 function toggleEdit(){
   editMode=!editMode;
@@ -1229,13 +1269,13 @@ function placeAt(gx,gz){
 function removeAt(key){delete FURN[key];renderScene()}
 const QUOTES=['오늘 뭘 담아볼까?','비 오면 №386 하러 가자','서클에 자랑해도 돼?','달 뜨면 알려줘 🌕'];
 function tapMini(){
-  const p=P(MINI.gx,MINI.gz,MINI.h);
+  const c=worldToCss(P(MINI.gx,MINI.gz,MINI.h));   /* camera-aware: bubbles land on her at any zoom */
   const room=document.getElementById('isoroom'),b=document.getElementById('bubble');
   b.textContent=QUOTES[Math.floor(Math.random()*QUOTES.length)];
-  b.style.left=p.x+'px';b.style.top=(p.y-56)+'px';
+  b.style.left=c.x+'px';b.style.top=(c.y-56*c.sc)+'px';
   b.classList.add('show');clearTimeout(b._h);b._h=setTimeout(()=>b.classList.remove('show'),1800);
   const h=document.createElement('div');h.className='heart';h.textContent='❤';
-  h.style.left=p.x+'px';h.style.top=(p.y-40)+'px';
+  h.style.left=c.x+'px';h.style.top=(c.y-40*c.sc)+'px';
   room.appendChild(h);setTimeout(()=>h.remove(),1000);
 }
 function tapLamp(){lampOn=!lampOn;renderScene();toast(lampOn?'조명 켬 — 따뜻하게':'조명 끔')}
@@ -1272,6 +1312,11 @@ function renderDress(){
      <div class="dressrow"><b>헤어 hair</b><div class="opts">${HAIRSTYLES.map(([k,l])=>`<span class="optchip ${MINI_CFG.hairStyle===k?'on':''}" onclick="setCfg('hairStyle','${k}')">${l}</span>`).join('')}</div></div>
      <div class="dressrow"><b>머리색 color</b><div class="opts">${HAIRCOLS.map(c=>`<span class="swx ${MINI_CFG.hairColor===c?'on':''}" style="background:${c}" onclick="setCfg('hairColor','${c}')"></span>`).join('')}</div></div>
      <div class="dressrow"><b>옷 top</b><div class="opts">${TOPS.map(t=>`<span class="swx ${MINI_CFG.top===t.c?'on':''}" style="background:${t.c}" title="${t.name}" onclick="setCfg('top','${t.c}')"></span>`).join('')}</div></div>
+     <div class="dressrow"><b>하의 bottom</b><div class="opts">
+       <span class="optchip ${MINI_CFG.bottomStyle==='pants'?'on':''}" onclick="setCfg('bottomStyle','pants')">바지</span>
+       <span class="optchip ${MINI_CFG.bottomStyle==='skirt'?'on':''}" onclick="setCfg('bottomStyle','skirt')">치마</span>
+       ${BOTTOMS.map(c=>`<span class="swx ${MINI_CFG.bottom===c?'on':''}" style="background:${c}" onclick="setCfg('bottom','${c}')"></span>`).join('')}</div></div>
+     <div class="dressrow"><b>신발 shoes</b><div class="opts">${SHOES.map(c=>`<span class="swx ${MINI_CFG.shoes===c?'on':''}" style="background:${c}" onclick="setCfg('shoes','${c}')"></span>`).join('')}</div></div>
      <div class="dressrow"><b>소품 extra</b><div class="opts">${ACCS.map(([k,l])=>`<span class="optchip ${MINI_CFG.acc===k?'on':''}" onclick="setCfg('acc','${k}')">${l}</span>`).join('')}</div></div>`;
 }
 /* ambient radio: no audio files — synthesized. TEACH: filtered noise IS rain. */
@@ -1565,7 +1610,7 @@ function voteMint(i){
   toast('Vote recorded — the winner mints as №601 when the board completes');
 }
 /* ============================ init ============================ */
-document.addEventListener('DOMContentLoaded',()=>{renderToday();renderChips();renderCat();renderBoards();renderRoom();renderMints()});
+document.addEventListener('DOMContentLoaded',()=>{renderToday();renderChips();renderCat();renderBoards();renderRoom();renderMints();camTick()});
 </script>
 </body>
 </html>
