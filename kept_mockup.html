@@ -513,6 +513,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:99;op
       </div>
 
       <div class="sec"><b>All moments</b><span id="count">51 kept</span></div>
+      <div class="chips" id="placebadges" style="padding:0 0 6px"></div>
     </div>
     <div class="timeline" id="timeline"></div>
     <div class="pad">
@@ -580,7 +581,8 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:99;op
     <div class="sheet">
       <div class="grab"></div>
       <div class="h-big" style="font-size:22px">July, kept. <span class="kr">7월의 기록</span></div>
-      <div class="subnote" style="font-size:12px;color:var(--ink-soft);margin:2px 0 12px" id="rmeta"></div>
+      <div class="subnote" style="font-size:12px;color:var(--ink-soft);margin:2px 0 8px" id="rmeta"></div>
+      <div class="presetrow" id="rsnds" style="margin:0 0 10px"></div>
       <div class="rwrap"><div class="rplayer" id="rplayer" onclick="toggleRecap()">
         <div class="rsegs" id="rsegs"></div>
         <div class="rbig" id="rbig"><i>▶</i></div>
@@ -611,6 +613,8 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:99;op
       <div class="step" id="st2">
         <div class="prev" id="prev"></div>
         <div class="presetrow" id="presets"></div>
+        <div class="presetrow" id="soundrow"></div>
+        <div class="presetrow"><span class="preset" id="locchip" onclick="toggleLoc()"></span><span style="font-size:10.5px;color:var(--ink-faint);align-self:center">정확한 위치는 저장 안 함 · 동네까지만</span></div>
         <textarea class="notes" id="note" placeholder="What made it worth keeping? (optional)"></textarea>
         <div class="audrow" id="audrow">
           <div class="aud on" data-a="me"><b>나만</b><small>just me</small></div>
@@ -815,8 +819,8 @@ function mintDemo(n){
   renderCat();renderTimeline();openDetail(n);
 }
 let keeps=[
-  {n:600,note:'It followed us the whole drive home.',date:'Jul 10',aud:'pool',v:1},
-  {n:386,note:'Petrichor on 5th Avenue.',date:'Jul 8',aud:'me',v:2},
+  {n:600,note:'It followed us the whole drive home.',date:'Jul 10',aud:'pool',v:1,loc:'한강공원 · 서울',snd:'night'},
+  {n:386,note:'Petrichor on 5th Avenue.',date:'Jul 8',aud:'me',v:2,loc:'성수동 · 서울',snd:'rain'},
   {n:128,note:'First quiet morning in weeks.',date:'Jul 2',aud:'circle',v:1},
   {n:67,note:'Perseids practice run with Dana.',date:'Jun 21',aud:'pool',v:3},
   {n:350,note:'Mina made a mixtape. A CD. In 2026.',date:'Jun 14',aud:'me',v:2},
@@ -1668,19 +1672,41 @@ document.addEventListener('DOMContentLoaded',()=>{
 });
 function renderTimeline(){
   document.getElementById('count').textContent=(46+keeps.length)+' kept';
+  /* v0.17 place badges: kept the same neighborhood twice+ → you're its keeper */
+  const places={};
+  keeps.forEach(k=>{if(k.loc){const p=k.loc.split(' ·')[0];places[p]=(places[p]||0)+1}});
+  document.getElementById('placebadges').innerHTML=Object.entries(places).filter(([,c])=>c>=2)
+    .map(([p,c])=>`<span class="chip" style="border-color:var(--gold);color:var(--gold)">📍 ${p} keeper ×${c}</span>`).join('');
   document.getElementById('timeline').innerHTML=keeps.map(k=>{
     const it=byN(k.n);
     return `<div class="tl-card" onclick="openDetail(${it.n})">
       <div class="ph">${art(it.art,k.v)}</div>
       <div class="band" style="background:${it.c}"><div class="bandtext">${D(it)}. ${it.en}</div></div>
-      <div class="note"><p><span class="lay">${({me:'나만',circle:'서클',pool:'모두'})[k.aud]}</span>${k.note}${k.event?`<span class="evstamp" style="display:block">🌕 ${k.event.label} · keeper №${k.event.no.toLocaleString()}</span>`:''}</p><time>${k.date}</time></div>
+      <div class="note"><p><span class="lay">${({me:'나만',circle:'서클',pool:'모두'})[k.aud]}</span>${k.note}${k.event?`<span class="evstamp" style="display:block">🌕 ${k.event.label} · keeper №${k.event.no.toLocaleString()}</span>`:''}</p><time>${k.snd?'♪ ':''}${k.loc?'📍'+k.loc.split(' ·')[0]+' · ':''}${k.date}</time></div>
     </div>`}).join('');
 }
 /* ============================ capture ============================ */
-let cap={n:386,pick:null,preset:'none',aud:'me'};
+let cap={n:386,pick:null,preset:'none',aud:'me',snd:'none',loc:null};
 const PRESETS=[['원본','none'],['Golden','sepia(.35) saturate(1.2) brightness(1.05)'],['Overcast','saturate(.75) brightness(1.04)'],['Midnight','brightness(.85) hue-rotate(15deg) saturate(.9)']];
+/* v0.17 Kept Sounds — our owned/AI ambient beds. Commercial catalog stays out of exports;
+   Apple Music attaches in-app-only (MusicKit playback), never burned into files. */
+const SOUNDS=[['none','무음'],['rain','빗소리'],['waves','파도'],['night','밤공기']];
+const HERE='성수동 · 서울';   /* mockup GPS: neighborhood-level, never exact coords */
+function renderSoundRow(){
+  document.getElementById('soundrow').innerHTML=
+    SOUNDS.map(([k,l])=>`<span class="preset ${cap.snd===k?'on':''}" onclick="cap.snd='${k}';renderSoundRow()">♪ ${l}</span>`).join('')
+    +`<span class="preset" style="opacity:.55" onclick="toast('Apple Music은 앱 안에서만 재생돼요 — 내보내기엔 Kept Sounds가 실려요 (라이선스)')"> Apple Music</span>`;
+}
+function toggleLoc(){
+  cap.loc=cap.loc?null:HERE;
+  document.getElementById('locchip').textContent=cap.loc?'📍 '+cap.loc+' ✓':'📍 위치 남기기';
+  document.getElementById('locchip').classList.toggle('on',!!cap.loc);
+}
 function openCapture(n){
-  cap={n,pick:null,preset:'none',aud:'me'};
+  cap={n,pick:null,preset:'none',aud:'me',snd:'none',loc:null};
+  renderSoundRow();
+  document.getElementById('locchip').textContent='📍 위치 남기기';
+  document.getElementById('locchip').classList.remove('on');
   const it=byN(n);
   document.getElementById('capdot').style.background=it.c;document.getElementById('capdot').textContent=D(it);
   document.getElementById('captitle').textContent=it.en;
@@ -1696,7 +1722,7 @@ function setPreset(f,el){cap.preset=f;document.querySelectorAll('.preset').forEa
   const svg=document.querySelector('#prev svg');if(svg)svg.style.filter=f==='none'?'':f}
 function saveCap(){
   const it=byN(cap.n),note=document.getElementById('note').value.trim();
-  const keep={n:cap.n,note:note||'(no note)',date:'Jul 23',aud:cap.aud,v:cap.pick||1};
+  const keep={n:cap.n,note:note||'(no note)',date:'Jul 23',aud:cap.aud,v:cap.pick||1,snd:cap.snd!=='none'?cap.snd:null,loc:cap.loc};
   if(eventNight&&cap.n===600){keeperCount++;keep.event={label:'Full Moon · Jul 23 2026',no:keeperCount}}
   keeps.unshift(keep);
   it.mine=true;
@@ -1749,8 +1775,14 @@ function openFG(){
   }
 }
 /* ============================ recap player (v0.3) ============================ */
-let rBeats=[],rIdx=0,rPlaying=false,rTimer=null;
+let rBeats=[],rIdx=0,rPlaying=false,rTimer=null,rSnd='rain';
+function renderRSnds(){
+  document.getElementById('rsnds').innerHTML=SOUNDS.map(([k,l])=>
+    `<span class="preset ${rSnd===k?'on':''}" onclick="event.stopPropagation();rSnd='${k}';renderRSnds();if(rPlaying)ambient(rSnd)">♪ ${l}</span>`).join('');
+}
 function openRecap(){
+  rSnd=(keeps[0]&&keeps[0].snd)||'rain';   /* soundtrack follows your newest keep */
+  renderRSnds();
   const pl=document.getElementById('rplayer');
   pl.querySelectorAll('.rbeat').forEach(b=>b.remove());
   rBeats=[];
@@ -1780,8 +1812,13 @@ function stepR(){
   if(seg)requestAnimationFrame(()=>{seg.style.transition=`width ${rBeats[rIdx].dur}ms linear`;seg.style.width='100%'});
   rTimer=setTimeout(()=>{rIdx++;if(rIdx>=rBeats.length){rIdx=0;document.querySelectorAll('#rsegs i b').forEach(s=>{s.style.transition='none';s.style.width='0%'})}stepR()},rBeats[rIdx].dur);
 }
-function toggleRecap(){rPlaying=!rPlaying;document.getElementById('rbig').classList.toggle('hide',rPlaying);if(rPlaying)stepR();else clearTimeout(rTimer)}
-function closeRecap(){rPlaying=false;clearTimeout(rTimer);document.getElementById('recapov').classList.remove('show')}
+function toggleRecap(){
+  rPlaying=!rPlaying;
+  document.getElementById('rbig').classList.toggle('hide',rPlaying);
+  if(rPlaying){stepR();if(rSnd!=='none')ambient(rSnd)}   /* the recap has sound now */
+  else{clearTimeout(rTimer);ambient('off')}
+}
+function closeRecap(){rPlaying=false;clearTimeout(rTimer);ambient('off');document.getElementById('recapov').classList.remove('show')}
 /* story card: real 1080x1920 PNG via canvas.
    TEACH: this is the whole export pipeline — svg → Image → canvas → PNG. */
 function wrapText(ctx,text,x,y,maxW,lh){
@@ -1820,7 +1857,9 @@ async function saveStoryCard(){
   ctx.font='800 44px -apple-system, Helvetica, sans-serif';ctx.fillStyle='rgba(16,13,9,.55)';
   ctx.fillText('kept.',80,1830);
   ctx.font='600 36px -apple-system, sans-serif';ctx.textAlign='right';
-  ctx.fillText(k.date+' 2026',1000,1830);ctx.textAlign='left';
+  ctx.fillText(k.date+' 2026',1000,1830);
+  if(k.loc){ctx.font='500 30px Pretendard, -apple-system, sans-serif';ctx.fillStyle='rgba(16,13,9,.5)';ctx.fillText('📍 '+k.loc,1000,1876)}
+  ctx.textAlign='left';
   const data=cv.toDataURL('image/png');
   const prev=document.getElementById('cardprev');
   prev.querySelector('img').src=data;prev.classList.add('show');

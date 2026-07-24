@@ -89,6 +89,14 @@ Before/after for that reel: v0.15 (no pressed states — press a chip, nothing) 
 - [ ] Boards → 미리보기 minting vote → vote → try voting twice (the polite refusal is charming)
 - [ ] Closing line: "동시성은 외로움의 반대말" / "everyone's moon, your serial number"
 
+## v0.17 — sound & place (`versions/kept_v0.17_sound_place.html`)
+**Reel:** "목업에서 소리가 난다" — FILM WITH SOUND ON
+- [ ] Capture flow: pick 빗소리 → keep → open the recap → press play → **the rain starts with the first card**. Hold.
+- [ ] Tap the Apple Music chip → the licensing toast → one-line explainer: "인스타는 레이블에 돈을 낸다. 우리는 구조로 푼다" (3 lanes graphic)
+- [ ] 📍 toggle with the privacy line in frame ("동네까지만") → keep → timeline shows 📍성수동 → the gold "성수동 keeper ×2" badge
+- [ ] Story card PNG with the 📍 place printed on it — open full screen
+- [ ] Moral card: 저작권과 프라이버시는 나중에 붙이는 게 아니라 처음부터 설계
+
 ## v0.16 — game-feel Today (`versions/kept_v0.16_gamefeel_today.html`)
 **Reel:** "AI 스킬을 우리 안에 가뒀다" (the caged-tool story)
 - [ ] Open Today: the day rises section by section (film the cold open twice — once normal, once 0.5x)

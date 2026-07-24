@@ -6,6 +6,14 @@ Format per entry: date · version · what happened · **reel-ability** rating (�
 
 ---
 
+## 2026-07-23 · v0.17 — sound & place (`versions/kept_v0.17_sound_place.html`)
+
+- **Kept Sounds in the capture flow**: a ♪ row beside the film presets — 무음/빗소리/파도/밤공기 — attaches an ambient bed to the keep. The **Apple Music chip teaches the licensing model in-product**: tap it and the toast explains "앱 안에서만 재생돼요 — 내보내기엔 Kept Sounds가 실려요." The legal architecture as UX copy. 🎬
+- **The recap has a soundtrack now — and it actually plays.** The soundtrack row defaults to your newest keep's sound; press play and the synthesized ambience starts with the beats, pauses with them, stops on close. The recap went from silent film to film. 🎬🎬 (film with sound ON — the rain starting exactly as the first card fades in)
+- **📍 Place**: opt-in per capture, off by default, neighborhood-only ("정확한 위치는 저장 안 함 · 동네까지만" printed right on the toggle). Keeps carry it to the timeline (📍성수동 · Jul 23) and onto the story-card PNG. **Place badges**: two keeps in the same neighborhood → "📍 성수동 keeper ×2" in gold above the timeline. 🎬
+- Licensing strategy locked in the concept doc (three lanes: Kept Sounds burn-in / MusicKit in-app-only / commercial music added IG-side after export) + **KR 위치정보법 LBS-provider filing flagged as a launch prerequisite**.
+- Verified headless: sound chips + teaching chip, loc toggle, keep carries snd+loc, timeline markers, badge math (성수동 ×2), recap soundtrack defaulting + ambient start/stop on play/pause. No new bugs.
+
 ## 2026-07-23 · v0.16 — game-feel Today + the skill's first caged run (`versions/kept_v0.16_gamefeel_today.html`)
 
 - **The day rises to meet you**: entering Today plays a section-by-section rise — nudges, invitation, week, circle — 10px lift, 320ms, 55ms stagger. 🎬 The numbers came from the newly installed **ui-ux-pro-max skill's database** used the *caged* way: no `--design-system` generation (our system is locked), just `--domain ux` and `--domain gsap` queries — which corrected my instinct ("8–16px offset reads as fade, not slide"; my earlier fan used 26px, this uses 10).
