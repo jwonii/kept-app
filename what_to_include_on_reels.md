@@ -4,6 +4,29 @@
 
 ---
 
+## REPLAY MATRIX — what's frozen where (verified 2026-07-23)
+
+**All 17 versions (v0.0–v0.16) exist twice**: as openable files in `versions/` and as git tags on github.com/jwonii/kept-app. Every file runs standalone — double-click, it works.
+
+**Bugs preserved ALIVE in snapshots** (open the file, the bug is happening — no re-breaking needed):
+- **BUG #8 black books** → open `kept_v0.12_bookpull_hop.html`: the shelf is black *right now*. Then open v0.13: colors. Hard cut = the reel.
+- **Warp movement** → `kept_v0.10`/`v0.11`: she teleports tile-to-tile. v0.12: she hops. Split-screen ready.
+- **BUG #7 furniture over UI** → `kept_v0.9_room25d.html`: open 꾸미기 with furniture in frame — it floats over the sheet, live.
+- **The whole AI-UI-vs-human arc** → v0.0 (dark AI chrome) vs any current version.
+
+**Bugs needing a paste-back** (exact broken code preserved in BUILDLOG.md entries): #1 one-dot universe (broken rng), #2 escaping art (svg sizing), #5 similarity threshold, #6 hangul min-length. Each BUILDLOG entry has the before-value to re-insert on camera.
+
+**Code-tour waypoints**: 14 `TEACH:` comments in the current build (`grep -n "TEACH" kept_mockup.html` lists them) — each is a filmable knob: tilt, grain, gait numbers, camera laziness, hop height, the projection one-liner, isolation:isolate. That's your "going through the code" script: jump TEACH to TEACH.
+
+**The skill install is re-runnable for real** — no pretending needed: `/plugin uninstall ui-ux-pro-max@ui-ux-pro-max-skill`, film the reinstall (`/plugin marketplace add nextlevelbuilder/ui-ux-pro-max-skill` → `/plugin install ui-ux-pro-max@ui-ux-pro-max-skill`), then run the two caged queries on camera — they're deterministic and produce the same outputs:
+```
+python3 "$HOME/.claude/plugins/cache/ui-ux-pro-max-skill/ui-ux-pro-max/2.11.0/.claude/skills/ui-ux-pro-max/scripts/search.py" "entrance stagger reveal micro-interaction feedback" --domain ux -n 5
+python3 "$HOME/.claude/plugins/cache/ui-ux-pro-max-skill/ui-ux-pro-max/2.11.0/.claude/skills/ui-ux-pro-max/scripts/search.py" "stagger reveal counter tick" --domain gsap -n 3
+```
+Before/after for that reel: v0.15 (no pressed states — press a chip, nothing) vs v0.16 (everything compresses).
+
+---
+
 ## v0.0 — the AI first draft (`versions/kept_v0.0.html`)
 **Reel:** 제작기 №002 "AI 페어한테 첫 드래프트를 시켰다"
 - [ ] Cold open: load the file, scroll Today → Catalog → tap №600 → wall
