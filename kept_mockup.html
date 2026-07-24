@@ -177,6 +177,16 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:99;op
 @keyframes wildglow{0%,100%{box-shadow:none}50%{box-shadow:0 0 12px rgba(217,161,59,.3)}}
 .wild{animation:wildglow 3.2s ease-in-out infinite}
 .wild.just-w{animation:ringpulse .7s ease-out,wildglow 3.2s ease-in-out infinite}
+/* v0.16: Today choreography — numbers tuned via ui-ux-pro-max db (subtle tier:
+   8–16px offset reads as fade not slide; small per-item stagger; ease-out only) */
+@keyframes riseIn{0%{opacity:0;transform:translateY(10px)}100%{opacity:1;transform:none}}
+.tfx{opacity:0}
+.tfx.rise{animation:riseIn .32s cubic-bezier(.25,.6,.3,1) both}
+@keyframes popTick{0%{transform:scale(1)}45%{transform:scale(1.18)}100%{transform:scale(1)}}
+#keepercount{display:inline-block}
+#keepercount.pop{animation:popTick .3s ease-out}
+/* pressed states everywhere — touch-feedback rule, critical tier */
+.btn:active,.chip:active,.crow:active,.cell.e:active,.roombtn:active,.mintrow:active,.furnchip:active,.pick:active,.aud:active,.med:active{transform:scale(.97);transition:transform .12s}
 .gboard .th{margin-top:9px}
 .th .r{display:flex;align-items:center;gap:9px;font-size:11.5px;color:var(--ink-soft);margin-bottom:7px}
 .th .bar{flex:1;height:5px;border-radius:5px;background:var(--paper);border:1px solid var(--line);overflow:hidden}
@@ -394,7 +404,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:99;op
       </div>
       <p class="wallnote" style="margin:8px 0 0;cursor:pointer" onclick="toggleEventNight()" id="evdemo">▶ demo: make tonight the full moon</p>
 
-      <div class="sec"><b>Today's invitation</b><span>changes daily</span></div>
+      <div class="sec"><b>Today's invitation</b><span style="cursor:pointer" onclick="redrawInvite()">changes daily · ↻ 다시 뽑기</span></div>
       <div class="invite" id="invite" onclick="openDetail(386)"></div>
 
       <div class="sec"><b>This week</b><span>no streaks, just noticing</span></div>
@@ -858,18 +868,35 @@ function showScreen(id){
   document.querySelectorAll('.tab[data-s]').forEach(t=>t.classList.toggle('active',t.dataset.s===id));
   if(id!=='scr-detail')state.back=id;
   document.getElementById(id).scrollTop=0;
+  if(id==='scr-today')playTodayFX();   /* v0.16: the day rises to meet you */
 }
 function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2600)}
-/* ============================ today (event-night aware since v0.6) ============================ */
-let eventNight=false,keeperCount=3241,keeperTimer=null;
+/* ============================ today (event-night aware since v0.6; game-feel since v0.16) ============================ */
+let eventNight=false,keeperCount=3241,keeperTimer=null,inviteN=386;
+/* v0.16: draw a fresh invitation — the deck is every feasible common */
+function redrawInvite(){
+  const pool=ITEMS.filter(i=>!i.custom&&i.rar==='c'&&i.n!==inviteN);
+  inviteN=pool[Math.floor(rng(keeps.length*7+inviteN)()*pool.length)].n;
+  renderToday();
+  const inv=document.getElementById('invite');
+  inv.classList.remove('rise');inv.classList.add('tfx');inv.style.animationDelay='0ms';
+  (HAS_RAF?requestAnimationFrame:setTimeout)(()=>inv.classList.add('rise'));
+  toast('오늘의 초대를 다시 뽑았어요 — №'+inviteN);
+}
+/* v0.16: the Today screen rises section by section on entry */
+function playTodayFX(){
+  const kids=[...document.querySelectorAll('#scr-today .pad > *')];
+  kids.forEach((el,i)=>{el.classList.add('tfx');el.classList.remove('rise');el.style.animationDelay=(i*55)+'ms'});
+  (HAS_RAF?requestAnimationFrame:setTimeout)(()=>kids.forEach(el=>el.classList.add('rise')));
+}
 function renderToday(){
-  const it=eventNight?byN(600):byN(386);
+  const it=eventNight?byN(600):byN(inviteN);
   document.getElementById('invite').innerHTML= eventNight
     ? `<div class="band" style="background:${it.c}"><div class="no"><span class="live-dot"></span>EVENT NIGHT · 오늘 밤</div><div class="bandtext">${it.n}. ${it.en}</div><div class="bandkr">${it.kr}</div></div>
        <div class="meta"><span>🌕 <b id="keepercount">${keeperCount.toLocaleString()}</b> keeping it right now</span><b>Keep it →</b></div>`
-    : `<div class="band" style="background:${it.c}"><div class="no">№${it.n} · SENSES · 감각</div><div class="bandtext">${it.n}. ${it.en}</div><div class="bandkr">${it.kr}</div></div>
+    : `<div class="band" style="background:${it.c}"><div class="no">№${D(it)} · ${FAM[it.f].name.toUpperCase()} · ${FAM[it.f].kr}</div><div class="bandtext">${D(it)}. ${it.en}</div><div class="bandkr">${it.kr}</div></div>
        <div class="meta"><span>${RAR[it.rar]} · kept by ${it.keep} people</span><b>Keep it →</b></div>`;
-  document.getElementById('invite').onclick=()=>openDetail(eventNight?600:386);
+  document.getElementById('invite').onclick=()=>openDetail(eventNight?600:inviteN);
   document.getElementById('nudge-moon').innerHTML= eventNight
     ? `<div class="ico">🌕</div><div><b><span class="live-dot"></span>Tonight — the full moon is up</b><span>Clear skies until 2am. The wall is filling live.</span></div>`
     : `<div class="ico">🌕</div><div><b>Next full moon · Aug 8 · 보름달</b><span>An event night — last time 3,241 people kept it together.</span></div>`;
@@ -886,7 +913,7 @@ function toggleEventNight(){
     keeperTimer=setInterval(()=>{
       keeperCount+=1+Math.floor(Math.random()*3);
       const el=document.getElementById('keepercount');
-      if(el)el.textContent=keeperCount.toLocaleString();
+      if(el){el.textContent=keeperCount.toLocaleString();el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')}
     },1700);
     toast('🌕 Event night live — keeper count is ticking');
   }
@@ -1860,7 +1887,7 @@ function voteMint(i){
   toast('Vote recorded — the winner mints as №601 when the board completes');
 }
 /* ============================ init ============================ */
-document.addEventListener('DOMContentLoaded',()=>{renderToday();renderChips();renderCat();renderBoards();renderRoom();renderMints();camTick()});
+document.addEventListener('DOMContentLoaded',()=>{renderToday();renderChips();renderCat();renderBoards();renderRoom();renderMints();camTick();playTodayFX()});
 </script>
 </body>
 </html>

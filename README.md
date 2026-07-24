@@ -36,5 +36,6 @@ A numbered catalog of life's small joys — "№600. Seeing a full moon." — wh
 | v0.13 | OKLCH-native shading (BUG #8: NaN-black books & trophy chips healed) + fade/stagger volume-fan entrance |
 | v0.14 | Room betterment: multi-tile footprints, big titled bookshelves + trophy display, sofa (sit) & bed (lie down), bedroom zone, soft-fading sheets everywhere |
 | v0.15 | Game-feel boards: deal-in stagger, fill stamps with gold ring, lucky-line sweeps, completion slam + settle, breathing wild slot |
+| v0.16 | Game-feel Today: staggered section rise, redrawable daily invitation (다시 뽑기), keeper-counter pop, app-wide pressed states (ui-ux-pro-max db, caged) |
 
 Built by Jaywon (design, decisions, UI sharpening) with an AI pair programmer — 1인 개발, AI와 함께. Private for now.

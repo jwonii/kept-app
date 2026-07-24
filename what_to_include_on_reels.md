@@ -66,6 +66,15 @@
 - [ ] Boards → 미리보기 minting vote → vote → try voting twice (the polite refusal is charming)
 - [ ] Closing line: "동시성은 외로움의 반대말" / "everyone's moon, your serial number"
 
+## v0.16 — game-feel Today (`versions/kept_v0.16_gamefeel_today.html`)
+**Reel:** "AI 스킬을 우리 안에 가뒀다" (the caged-tool story)
+- [ ] Open Today: the day rises section by section (film the cold open twice — once normal, once 0.5x)
+- [ ] ↻ 다시 뽑기 ×3: new invitations dealing in, colors changing
+- [ ] Event night on → the counter POPS with every tick
+- [ ] Press-and-hold any button: the .97 compress — "설치한 스킬의 첫 지적: 눌림 피드백이 없다"
+- [ ] The caged-tool TEACH beat: show the skill's 84-styles menu → "우리는 안 씀" → show the two --domain queries we DID run → the numbers it corrected (26px → 10px)
+- [ ] Moral: 도구는 시스템 안에서만 — the skill serves the design language, never replaces it
+
 ## v0.15 — game-feel boards (`versions/kept_v0.15_gamefeel_boards.html`)
 **Reel:** "빙고판에 손맛이 생겼다"
 - [ ] Cold-open the Boards tab: cells deal in card by card (film at 0.5x for the drop)

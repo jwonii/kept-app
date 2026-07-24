@@ -6,6 +6,14 @@ Format per entry: date · version · what happened · **reel-ability** rating (�
 
 ---
 
+## 2026-07-23 · v0.16 — game-feel Today + the skill's first caged run (`versions/kept_v0.16_gamefeel_today.html`)
+
+- **The day rises to meet you**: entering Today plays a section-by-section rise — nudges, invitation, week, circle — 10px lift, 320ms, 55ms stagger. 🎬 The numbers came from the newly installed **ui-ux-pro-max skill's database** used the *caged* way: no `--design-system` generation (our system is locked), just `--domain ux` and `--domain gsap` queries — which corrected my instinct ("8–16px offset reads as fade, not slide"; my earlier fan used 26px, this uses 10).
+- **다시 뽑기 — the invitation is a deck now.** Tap "changes daily · ↻" and a fresh invitation deals in from the pool of feasible commons, family label and colors following. The daily card became a drawable card. 🎬
+- **Keeper counter pops** on every tick during event nights — 1.18× scale pulse per increment.
+- **Pressed states everywhere** — the skill's CRITICAL-tier touch rule we'd been violating app-wide: every tappable (.btn/.chip/.crow/cells/.pick/.aud/...) now compresses to .97 on press. One selector, whole app feels more physical. 🎬 (good honest beat: "설치한 스킬이 첫 지적을 했다 — 눌림 피드백이 없다고")
+- Verified: invite rotates only within common officials, dynamic family label, click target follows the rotation, FX safe headless.
+
 ## 2026-07-23 · v0.15 — game-feel boards (`versions/kept_v0.15_gamefeel_boards.html`)
 
 - The Boards tab got the room's game-language: **calm juice, no casino.** Every effect is a one-shot FX flag consumed by the next render — the pattern is 6 flags and ~15 lines of CSS keyframes:
